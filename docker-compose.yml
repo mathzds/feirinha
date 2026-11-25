@@ -1,0 +1,64 @@
+# Desenvolvimento local.
+#   pnpm infra:up            só a infraestrutura (Postgres). Os apps rodam com `pnpm dev`.
+#   docker compose --profile apps up --build
+#                            tudo em container, como em produção.
+name: feirinha
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: feirinha
+      POSTGRES_PASSWORD: feirinha
+      POSTGRES_DB: orders
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      # A partir do Postgres 18 a imagem guarda os dados em /var/lib/postgresql/<versão>.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U feirinha -d orders']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  orders-migrate:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    command: ['node', 'src/migrate.main.ts']
+    environment:
+      DATABASE_URL: postgres://feirinha:feirinha@postgres:5432/orders
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    environment:
+      DATABASE_URL: postgres://feirinha:feirinha@postgres:5432/orders
+      LOG_LEVEL: info
+    ports:
+      - '3001:3001'
+    depends_on:
+      orders-migrate:
+        condition: service_completed_successfully
+
+  web:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      ORDERS_URL: http://orders:3001
+    ports:
+      - '3000:3000'
+    depends_on:
+      - orders
+
+volumes:
+  postgres-data:
