@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+Contexto para agentes de IA trabalhando neste repositório. O propósito do projeto está em `docs/purpose.md`.
+
+## Comandos
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`: rodar antes de dar uma tarefa por concluída.
+- `pnpm test:integration`: precisa de Docker (Testcontainers).
+- `pnpm --filter <pacote> <script>`: roda num pacote só (ex.: `pnpm --filter @feirinha/orders test`).
+- Infra local: `pnpm infra:up` e depois `pnpm db:migrate`.
+
+## Convenções
+
+- **Código em inglês, textos de UI e documentação em português.**
+- **Serviços Node rodam `.ts` direto no Node 26** (type stripping, ver ADR 0002):
+  - imports relativos com extensão `.ts`;
+  - só sintaxe apagável: nada de `enum`, `namespace` ou parameter properties em construtores;
+  - `import type` para tipos.
+- **Pacotes internos exportam o fonte** (`"exports": "./src/index.ts"`). Não existe etapa de build em `packages/`.
+- **`packages/` não tem regra de negócio.** Só contratos e infraestrutura.
+- **Cada serviço é dono do seu banco.** Para dados de outro serviço, chame a API dele.
+- **Serviços Fastify começam por `createService` do `@feirinha/service-kit`.** Ele já traz logs, erros em problem+json, `/healthz`, `/readyz` e request id.
+- **Validação de entrada com zod** no schema da rota. Configuração via `loadConfig` com zod, que falha no boot.
+- **Erros esperados são `AppError`** (com `code` e status HTTP). Qualquer outro erro vira 500 sem vazar a mensagem.
+- **Dinheiro é sempre inteiro em centavos.**
+- **Migrations em `services/<svc>/src/db/migrations/NNN_nome.sql`, só para frente.**
+- **Testes:**
+  - Vitest nos serviços, com `test/unit` e `test/integration` (Postgres real, nada de mock de banco);
+  - Jest + Testing Library no web;
+  - Playwright em `tests/e2e`.
+- **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
+
+## Decisões
+
+Mudou algo estrutural? Escreva uma ADR em `docs/adr/` usando o `template.md`. Registre também em `docs/ai-usage.md` o que a IA fez e onde ela errou.

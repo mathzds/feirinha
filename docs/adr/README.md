@@ -1,0 +1,11 @@
+# Architecture Decision Records
+
+Cada decisão estrutural vira um arquivo curto: o contexto, o que foi decidido, as alternativas e o que se ganha e se perde. Uma ADR aceita não é editada. Se a decisão mudar, escreve-se outra que a substitui.
+
+Para criar uma nova, copie o [template.md](template.md) como `NNNN-titulo-curto.md`.
+
+| #                                                     | Decisão                                                   | Status |
+| ----------------------------------------------------- | --------------------------------------------------------- | ------ |
+| [0001](0001-monorepo-pnpm-turborepo.md)               | Monorepo com pnpm e Turborepo                             | Aceita |
+| [0002](0002-typescript-sem-build-nos-servicos.md)     | Serviços rodam TypeScript sem build                       | Aceita |
+| [0003](0003-catalogo-estatico-e-preco-no-servidor.md) | Catálogo estático na fase 1 e preço calculado no servidor | Aceita |

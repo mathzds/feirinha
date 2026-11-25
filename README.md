@@ -1,0 +1,91 @@
+# feirinha
+
+Um mini marketplace de pequenos produtores (queijo, mel, café), feito para praticar e mostrar arquitetura de sistemas em produção: BFF, Server-Driven UI, mensageria, busca e observabilidade.
+
+O plano completo e o motivo de cada peça estão em [docs/purpose.md](docs/purpose.md).
+
+## Status
+
+| Fase             | Entrega                                                     | Status |
+| ---------------- | ----------------------------------------------------------- | ------ |
+| 1. Base          | Next.js, orders-service com Postgres, testes, CI            | ✅     |
+| 2. Dados e busca | catalog-service (Mongo), OpenSearch, cache Redis            | —      |
+| 3. Eventos       | fila, Outbox, workers idempotentes, DLQ                     | —      |
+| 4. BFF e SDUI    | GraphQL e home dinâmica                                     | —      |
+| 5. Produção      | Kubernetes, OpenTelemetry, Sentry, k6, incidentes simulados | —      |
+
+## Arquitetura hoje
+
+```mermaid
+flowchart LR
+  browser[Navegador] --> web[web<br/>Next.js]
+  web -- "Server Action / RSC<br/>REST" --> orders[orders-service<br/>Fastify]
+  orders --> pg[(PostgreSQL)]
+  seed[[catalog-seed]] -.-> web
+  seed -.-> orders
+```
+
+O catálogo ainda é um pacote estático ([ADR 0003](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)). O web e o orders leem dele, e o orders recalcula o preço de tudo. Na fase 2 ele vira o catalog-service. Mais detalhes em [docs/architecture.md](docs/architecture.md).
+
+## Rodando local
+
+Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker.
+
+```bash
+pnpm install
+pnpm infra:up        # Postgres via docker compose
+pnpm db:migrate      # aplica as migrations do orders
+pnpm dev             # web em :3000, orders em :3001
+```
+
+Para subir tudo em container, como em produção:
+
+```bash
+docker compose --profile apps up --build
+```
+
+## Comandos
+
+| Comando                        | O que faz                                                           |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `pnpm dev`                     | Sobe todos os apps em modo watch                                    |
+| `pnpm lint` / `pnpm typecheck` | ESLint e TypeScript em todos os pacotes                             |
+| `pnpm test`                    | Testes unitários (Vitest nos serviços, Jest + RTL no web)           |
+| `pnpm test:integration`        | Integração com Postgres real via Testcontainers (precisa de Docker) |
+| `pnpm test:e2e`                | Fluxo de compra no Playwright (precisa de Postgres migrado)         |
+| `pnpm build`                   | Build de produção                                                   |
+| `pnpm format`                  | Prettier                                                            |
+
+## Estrutura
+
+```
+apps/          o que o usuário acessa (web; na fase 4, o BFF)
+services/      serviços de domínio e workers, nunca expostos direto
+packages/      código compartilhado: só contratos e infraestrutura, nunca regra de negócio
+tests/e2e/     Playwright
+docs/          propósito, arquitetura, ADRs e registro de uso de IA
+```
+
+Regras que mantêm isso coerente:
+
+- **Cada serviço é dono do seu banco.** Ninguém lê o Postgres do orders além do orders.
+- **`packages/` não tem regra de negócio.** Compartilhar o modelo de domínio acopla os serviços.
+- **Erros saem em `application/problem+json`** (RFC 9457) com um `code` estável.
+- **`/healthz` não olha dependências e `/readyz` olha.** Liveness e readiness têm papéis diferentes no Kubernetes.
+- **Migrations só vão para frente.** Para corrigir, escreve-se outra migration.
+
+## Decisões
+
+As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
+
+- [0001: Monorepo com pnpm e Turborepo](docs/adr/0001-monorepo-pnpm-turborepo.md)
+- [0002: Serviços rodam TypeScript sem build](docs/adr/0002-typescript-sem-build-nos-servicos.md)
+- [0003: Catálogo estático na fase 1 e preço calculado no servidor](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)
+
+## Sobre o tamanho da arquitetura
+
+Microserviços, fila e BFF aqui têm propósito didático. Um marketplace deste tamanho, com um time pequeno, funcionaria melhor como **um monolito modular**: um deploy, um banco e transações locais em vez de eventos. Eu só partiria para serviços separados com sinais concretos, como times diferentes travando o deploy um do outro, partes do sistema que precisam escalar de forma muito diferente, ou requisitos de disponibilidade isolada (o checkout não pode cair porque a busca caiu).
+
+## Uso de IA
+
+O projeto é desenvolvido com Claude Code. As convenções que o agente segue estão em [CLAUDE.md](CLAUDE.md), e o que foi delegado, revisado e onde a IA errou fica em [docs/ai-usage.md](docs/ai-usage.md).
