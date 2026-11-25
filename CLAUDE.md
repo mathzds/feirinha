@@ -23,7 +23,16 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
 - **Validação de entrada com zod** no schema da rota. Configuração via `loadConfig` com zod, que falha no boot.
 - **Erros esperados são `AppError`** (com `code` e status HTTP). Qualquer outro erro vira 500 sem vazar a mensagem.
 - **Dinheiro é sempre inteiro em centavos.**
-- **Migrations em `services/<svc>/src/db/migrations/NNN_nome.sql`, só para frente.**
+- **Banco via TypeORM (ADR 0005):**
+  - entidades com `EntitySchema`, nunca decorators;
+  - só o repositório TypeORM e o arquivo de entidades importam `typeorm`, e o serviço depende da interface do repositório;
+  - `synchronize` fica sempre desligado;
+  - prefira `insert` a `save` quando o registro é novo.
+- **Migrations do TypeORM em `services/<svc>/src/db/migrations/<timestamp>-<Nome>.ts`:**
+  - SQL escrito à mão;
+  - registradas na lista do `createDataSource`;
+  - rodam pelo `migrate()` (com advisory lock);
+  - só para frente: o `down` é só para desenvolvimento local.
 - **Testes:**
   - Vitest nos serviços, com `test/unit` e `test/integration` (Postgres real, nada de mock de banco);
   - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;

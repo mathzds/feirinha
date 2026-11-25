@@ -19,7 +19,7 @@ O plano completo e o motivo de cada peça estão em [docs/purpose.md](docs/purpo
 ```mermaid
 flowchart LR
   browser[Navegador] --> web[web<br/>Next.js]
-  web -- "Server Action / RSC<br/>REST" --> orders[orders-service<br/>Fastify]
+  web -- "Server Action / RSC<br/>REST" --> orders[orders-service<br/>Fastify + TypeORM]
   orders --> pg[(PostgreSQL)]
   seed[[catalog-seed]] -.-> web
   seed -.-> orders
@@ -82,6 +82,7 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0002: Serviços rodam TypeScript sem build](docs/adr/0002-typescript-sem-build-nos-servicos.md)
 - [0003: Catálogo estático na fase 1 e preço calculado no servidor](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)
 - [0004: Status 404 real com Cache Components](docs/adr/0004-status-404-com-cache-components.md)
+- [0005: TypeORM como adaptador de banco](docs/adr/0005-typeorm-como-adaptador-de-banco.md)
 
 ## Sobre o tamanho da arquitetura
 
