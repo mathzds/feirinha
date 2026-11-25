@@ -1,7 +1,7 @@
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { TestProject } from 'vitest/node';
+import { createDataSource } from '../../src/db/data-source.ts';
 import { migrate } from '../../src/db/migrate.ts';
-import { createPool } from '../../src/db/pool.ts';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -16,11 +16,11 @@ export default async function setup(project: TestProject) {
   const container = await new PostgreSqlContainer(POSTGRES_IMAGE).start();
   const databaseUrl = container.getConnectionUri();
 
-  const pool = createPool(databaseUrl, 1);
+  const dataSource = await createDataSource({ url: databaseUrl }).initialize();
   try {
-    await migrate(pool);
+    await migrate(dataSource);
   } finally {
-    await pool.end();
+    await dataSource.destroy();
   }
 
   project.provide('databaseUrl', databaseUrl);

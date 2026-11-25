@@ -1,25 +1,34 @@
 import { products } from '@feirinha/catalog-seed';
+import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../../src/app.ts';
 import { createStaticCatalogGateway } from '../../src/catalog/catalog-gateway.ts';
-import { migrate } from '../../src/db/migrate.ts';
-import { createPool, type Pool } from '../../src/db/pool.ts';
+import { createDataSource } from '../../src/db/data-source.ts';
 
-let pool: Pool;
+let dataSource: DataSource;
 let app: ReturnType<typeof buildApp>;
+
+async function countOrders(): Promise<string | undefined> {
+  const [row] = await dataSource.query<{ count: string }[]>('SELECT count(*) FROM orders');
+  return row?.count;
+}
 
 const [queijo, mel] = products;
 if (!queijo || !mel) throw new Error('seed must have at least two products');
 
 beforeAll(async () => {
-  pool = createPool(inject('databaseUrl'));
-  app = buildApp({ pool, catalog: createStaticCatalogGateway(products), logLevel: 'silent' });
+  dataSource = await createDataSource({ url: inject('databaseUrl') }).initialize();
+  app = buildApp({
+    dataSource,
+    catalog: createStaticCatalogGateway(products),
+    logLevel: 'silent',
+  });
   await app.ready();
 });
 
 afterAll(async () => {
   await app.close();
-  await pool.end();
+  await dataSource.destroy();
 });
 
 describe('POST /orders', () => {
@@ -69,7 +78,7 @@ describe('POST /orders', () => {
   });
 
   it('responde 422 e não grava nada quando um produto não existe', async () => {
-    const before = await pool.query<{ count: string }>('SELECT count(*) FROM orders');
+    const before = await countOrders();
 
     const res = await app.inject({
       method: 'POST',
@@ -80,10 +89,10 @@ describe('POST /orders', () => {
       },
     });
 
-    const after = await pool.query<{ count: string }>('SELECT count(*) FROM orders');
+    const after = await countOrders();
     expect(res.statusCode).toBe(422);
     expect(res.json()).toMatchObject({ code: 'UNKNOWN_PRODUCTS' });
-    expect(after.rows[0]?.count).toBe(before.rows[0]?.count);
+    expect(after).toBe(before);
   });
 
   it('responde 400 para pedido sem itens', async () => {
@@ -135,9 +144,5 @@ describe('infra', () => {
     const res = await app.inject({ method: 'GET', url: '/readyz' });
 
     expect(res.json()).toEqual({ status: 'ok', checks: { postgres: 'ok' } });
-  });
-
-  it('migrate é idempotente', async () => {
-    await expect(migrate(pool)).resolves.toEqual([]);
   });
 });

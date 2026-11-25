@@ -17,6 +17,7 @@
     "@feirinha/catalog-seed": "workspace:*",
     "@feirinha/service-kit": "workspace:*",
     "pg": "^8.23.1",
+    "typeorm": "^1.1.3",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -24,7 +25,6 @@
     "@feirinha/tsconfig": "workspace:*",
     "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "catalog:",
-    "@types/pg": "^8.23.1",
     "eslint": "catalog:",
     "pino-pretty": "catalog:",
     "typescript": "catalog:",

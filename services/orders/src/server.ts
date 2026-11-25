@@ -1,22 +1,29 @@
 import { products } from '@feirinha/catalog-seed';
-import { startService } from '@feirinha/service-kit';
+import { createLogger, startService } from '@feirinha/service-kit';
 import { buildApp } from './app.ts';
 import { createStaticCatalogGateway } from './catalog/catalog-gateway.ts';
 import { loadOrdersConfig } from './config.ts';
-import { createPool } from './db/pool.ts';
+import { createDataSource } from './db/data-source.ts';
 
 const config = loadOrdersConfig();
-const pool = createPool(config.DATABASE_URL, config.DATABASE_POOL_MAX);
+// Um logger só para o Fastify e para o TypeORM: mesmos campos, mesmo destino.
+const logger = createLogger({ name: 'orders', level: config.LOG_LEVEL });
 
-const app = buildApp({
-  pool,
-  catalog: createStaticCatalogGateway(products),
-  logLevel: config.LOG_LEVEL,
+const dataSource = createDataSource({
+  url: config.DATABASE_URL,
+  poolSize: config.DATABASE_POOL_MAX,
+  logger,
 });
 
-// Conexão ociosa que cai (restart do Postgres, failover) emite 'error' no pool.
-// Sem listener, isso derruba o processo.
-pool.on('error', (err) => app.log.error({ err }, 'idle postgres client error'));
-app.addHook('onClose', () => pool.end());
+try {
+  await dataSource.initialize();
+} catch (err) {
+  // Sem banco o serviço não tem o que fazer. Sai com erro e o orquestrador reinicia.
+  logger.fatal({ err }, 'could not connect to postgres');
+  process.exit(1);
+}
+
+const app = buildApp({ dataSource, catalog: createStaticCatalogGateway(products), logger });
+app.addHook('onClose', () => dataSource.destroy());
 
 await startService(app, { port: config.PORT, host: config.HOST });
