@@ -1,0 +1,4 @@
+{
+  "extends": "@feirinha/tsconfig/node.json",
+  "include": ["specs", "*.ts"]
+}
