@@ -7,28 +7,29 @@ import {
 import { randomUUID } from 'node:crypto';
 import { registerErrorHandling } from './errors.ts';
 import { type HealthCheck, registerHealthRoutes } from './health.ts';
+import { createLogger, type Logger } from './logger.ts';
 
 export interface ServiceOptions {
   /** Vai em todo log como `service`, para filtrar no agregador. */
   name: string;
+  /** Usado só quando `logger` não é passado. */
   logLevel?: string;
+  /** Logger já criado com `createLogger`, para compartilhar com outras peças do serviço. */
+  logger?: Logger;
   healthChecks?: Record<string, HealthCheck>;
-  /** Sobrescreve opções do Fastify (por exemplo, `logger: false` em teste). */
-  fastify?: FastifyServerOptions;
+  /** Sobrescreve outras opções do Fastify. */
+  fastify?: Omit<FastifyServerOptions, 'logger' | 'loggerInstance'>;
 }
 
 export function createService({
   name,
   logLevel = 'info',
+  logger = createLogger({ name, level: logLevel }),
   healthChecks = {},
   fastify,
 }: ServiceOptions) {
   const app = Fastify({
-    logger: {
-      level: logLevel,
-      base: { service: name },
-      redact: ['req.headers.authorization', 'req.headers.cookie'],
-    },
+    loggerInstance: logger,
     // Aceita o id que vem de quem chamou (BFF, gateway) para correlacionar logs entre serviços.
     requestIdHeader: 'x-request-id',
     logController: new LogController({ requestIdLogLabel: 'requestId' }),

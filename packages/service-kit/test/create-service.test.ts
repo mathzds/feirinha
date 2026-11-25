@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { AppError, createService, type HealthCheck } from '../src/index.ts';
 
 function buildTestService(healthChecks: Record<string, HealthCheck> = {}) {
-  const app = createService({ name: 'test', healthChecks, fastify: { logger: false } });
+  const app = createService({ name: 'test', healthChecks, logLevel: 'silent' });
 
   app.post('/echo', { schema: { body: z.object({ name: z.string().min(2) }) } }, (request) => ({
     hello: request.body.name,
