@@ -44,3 +44,25 @@ test('checkout mostra erro de validação sem perder o carrinho', async ({ page 
   await expect(page.getByLabel('E-mail')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByTestId('cart-count')).toHaveText('1');
 });
+
+test.describe('páginas inexistentes respondem 404 de verdade', () => {
+  test('produto', async ({ page }) => {
+    const res = await page.goto('/produto/nao-existe');
+
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Não encontramos essa página' })).toBeVisible();
+  });
+
+  test('pedido com id válido que não existe', async ({ page }) => {
+    const res = await page.goto('/pedido/00000000-0000-7000-8000-000000000000');
+
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Não encontramos essa página' })).toBeVisible();
+  });
+
+  test('pedido com id malformado', async ({ page }) => {
+    const res = await page.goto('/pedido/abc');
+
+    expect(res?.status()).toBe(404);
+  });
+});

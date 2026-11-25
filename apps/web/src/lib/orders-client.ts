@@ -65,6 +65,29 @@ export function placeOrder(body: PlaceOrderRequest): Promise<Order> {
   return request<Order>('/orders', { method: 'POST', body: JSON.stringify(body) });
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EXISTS_TIMEOUT_MS = 1_000;
+
+/**
+ * Checagem barata para o proxy: HEAD por chave primária, sem corpo.
+ *
+ * Só responde false quando o orders confirma que o pedido não existe. Se o orders
+ * estiver fora ou lento, deixa a página seguir e mostrar o erro, em vez de dizer
+ * ao cliente que o pedido dele não existe.
+ */
+export async function orderExists(id: string): Promise<boolean> {
+  if (!UUID_PATTERN.test(id)) return false;
+  try {
+    const res = await fetch(`${baseUrl()}/orders/${id}`, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(EXISTS_TIMEOUT_MS),
+    });
+    return res.status !== 404;
+  } catch {
+    return true;
+  }
+}
+
 export async function getOrder(id: string): Promise<Order | null> {
   try {
     return await request<Order>(`/orders/${encodeURIComponent(id)}`);
