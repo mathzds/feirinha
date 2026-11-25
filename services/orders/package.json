@@ -1,0 +1,33 @@
+{
+  "name": "@feirinha/orders",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pedidos e pagamentos. Postgres, porque aqui consistência e transação importam.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts | pino-pretty",
+    "start": "node src/server.ts",
+    "db:migrate": "node --env-file-if-exists=.env src/migrate.main.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration"
+  },
+  "dependencies": {
+    "@feirinha/catalog-seed": "workspace:*",
+    "@feirinha/service-kit": "workspace:*",
+    "pg": "^8.23.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@feirinha/eslint-config": "workspace:*",
+    "@feirinha/tsconfig": "workspace:*",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "eslint": "catalog:",
+    "pino-pretty": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
