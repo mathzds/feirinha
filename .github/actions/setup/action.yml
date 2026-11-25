@@ -1,0 +1,13 @@
+name: Setup
+description: Instala pnpm e Node (versões do repo) e as dependências com cache.
+runs:
+  using: composite
+  steps:
+    # Lê a versão do campo packageManager do package.json.
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
