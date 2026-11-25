@@ -1,21 +1,10 @@
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
-import type { CartProduct } from '@/types/cart';
+import { AddToCartButton } from '@/features/cart/AddToCartButton';
+import { getCategoryLabel, toCartProduct } from '@/features/catalog/data';
+import { ProductThumb } from '@/features/catalog/ProductThumb';
 import type { Product } from '@/types/catalog';
-import { AddToCartButton } from '../cart/AddToCartButton';
-import { getCategoryLabel } from './catalog';
 import styles from './ProductCard.module.css';
-import { ProductThumb } from './ProductThumb';
-
-export function toCartProduct(product: Product): CartProduct {
-  return {
-    productId: product.id,
-    slug: product.slug,
-    name: product.name,
-    unit: product.unit,
-    priceCents: product.priceCents,
-  };
-}
 
 export function ProductCard({ product }: { product: Product }) {
   return (

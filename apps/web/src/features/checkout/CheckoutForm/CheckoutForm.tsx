@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useActionState, useEffect } from 'react';
 import { formatPrice } from '@/lib/format';
 import type { CheckoutState } from '@/types/checkout';
-import { selectSubtotalCents, useCartHydrated, useCartStore } from '../cart/cart-store';
-import { submitCheckout } from './actions';
+import { selectSubtotalCents, useCartHydrated, useCartStore } from '@/features/cart/store';
+import { submitCheckout } from '@/features/checkout/actions';
 import styles from './CheckoutForm.module.css';
 
 const initialCheckoutState: CheckoutState = { status: 'idle' };

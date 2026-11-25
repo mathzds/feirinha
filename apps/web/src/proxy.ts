@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { getProductBySlug } from '@/features/catalog/catalog';
+import { getProductBySlug } from '@/features/catalog/data';
 import { orderExists } from '@/lib/orders-client';
 
 /**

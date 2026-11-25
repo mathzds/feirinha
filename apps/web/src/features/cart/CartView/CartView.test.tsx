@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { CartView } from './CartView';
-import { useCartStore } from './cart-store';
+import { useCartStore } from '@/features/cart/store';
 
 const normalize = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ');
 

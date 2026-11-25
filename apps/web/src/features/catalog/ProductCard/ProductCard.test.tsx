@@ -2,7 +2,7 @@ import { products } from '@feirinha/catalog-seed';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCartStore } from '../cart/cart-store';
+import { useCartStore } from '@/features/cart/store';
 import { ProductCard } from './ProductCard';
 
 const product = products[0]!;

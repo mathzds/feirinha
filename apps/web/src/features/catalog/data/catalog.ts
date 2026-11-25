@@ -1,4 +1,5 @@
 import { categoryLabels, products } from '@feirinha/catalog-seed';
+import type { CartProduct } from '@/types/cart';
 import type { Product } from '@/types/catalog';
 
 /**
@@ -18,4 +19,15 @@ export function getProductBySlug(slug: string): Product | undefined {
 
 export function getCategoryLabel(product: Product): string {
   return categoryLabels[product.category];
+}
+
+/** O recorte do produto que o carrinho guarda. Montado no servidor para o cliente receber só isso. */
+export function toCartProduct(product: Product): CartProduct {
+  return {
+    productId: product.id,
+    slug: product.slug,
+    name: product.name,
+    unit: product.unit,
+    priceCents: product.priceCents,
+  };
 }

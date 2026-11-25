@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import styles from './CartView.module.css';
-import { MAX_QUANTITY, selectSubtotalCents, useCartHydrated, useCartStore } from './cart-store';
+import {
+  MAX_QUANTITY,
+  selectSubtotalCents,
+  useCartHydrated,
+  useCartStore,
+} from '@/features/cart/store';
 
 export function CartView() {
   const hydrated = useCartHydrated();

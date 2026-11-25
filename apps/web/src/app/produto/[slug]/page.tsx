@@ -2,8 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
-import { getCategoryLabel, getProductBySlug, listProducts } from '@/features/catalog/catalog';
-import { toCartProduct } from '@/features/catalog/ProductCard';
+import {
+  getCategoryLabel,
+  getProductBySlug,
+  listProducts,
+  toCartProduct,
+} from '@/features/catalog/data';
 import { ProductThumb } from '@/features/catalog/ProductThumb';
 import { formatPrice } from '@/lib/format';
 import styles from './page.module.css';

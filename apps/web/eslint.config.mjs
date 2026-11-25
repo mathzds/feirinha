@@ -15,6 +15,23 @@ export default defineConfig([
         'error',
         { fixStyle: 'separate-type-imports' },
       ],
+      // Cada componente ou módulo é uma pasta, e o index.ts dela é a API pública.
+      // Dentro da pasta, imports com ./; fora dela, pela pasta via @/.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../*'],
+              message: 'Para importar de outra pasta, use o alias @/ (ex.: @/features/cart/store).',
+            },
+            {
+              group: ['@/features/*/*/*', '@/components/*/*'],
+              message: 'Importe a pasta (o index.ts dela), não um arquivo de dentro dela.',
+            },
+          ],
+        },
+      ],
     },
   },
   {

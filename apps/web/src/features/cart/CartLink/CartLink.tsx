@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import styles from './CartLink.module.css';
-import { selectItemCount, useCartHydrated, useCartStore } from './cart-store';
+import { selectItemCount, useCartHydrated, useCartStore } from '@/features/cart/store';
 
 export function CartLink() {
   const count = useCartStore(selectItemCount);

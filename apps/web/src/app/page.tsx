@@ -1,4 +1,4 @@
-import { listProducts } from '@/features/catalog/catalog';
+import { listProducts } from '@/features/catalog/data';
 import { ProductCard } from '@/features/catalog/ProductCard';
 import styles from './page.module.css';
 
