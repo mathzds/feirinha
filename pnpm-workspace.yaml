@@ -1,0 +1,31 @@
+packages:
+  - apps/*
+  - services/*
+  - packages/*
+  - tests/*
+
+# Versões compartilhadas entre pacotes. Use "catalog:" no package.json.
+catalog:
+  '@types/node': ^26.6.10
+  eslint: ^10.15.0
+  pino-pretty: ^13.2.0
+  # typescript-eslint ainda não suporta TS >= 6.1
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+# Scripts de instalação de dependências ficam bloqueados por padrão.
+# Nenhum destes é necessário: têm binário pré-compilado ou são opcionais.
+allowBuilds:
+  '@parcel/watcher': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+
+# Gerado pelo pnpm: versões publicadas há menos tempo que o minimumReleaseAge.
+minimumReleaseAgeExclude:
+  - '@types/node@26.6.10'
+  - '@types/react@19.3.3'
+  - '@vitest/mocker@5.1.2'
+  - '@vitest/spy@5.1.2'
+  - vitest@5.1.2

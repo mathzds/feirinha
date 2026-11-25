@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+.next/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+
+# Documento original do projeto, mantido como foi escrito.
+docs/purpose.md
