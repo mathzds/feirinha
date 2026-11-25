@@ -1,31 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type { CartState } from '@/types/cart';
 
 export const MAX_QUANTITY = 99;
-
-/**
- * O preço fica aqui só para exibir o subtotal. Quem define o valor cobrado
- * é o orders-service, que reprecifica tudo pelo catálogo.
- */
-export interface CartLine {
-  productId: string;
-  slug: string;
-  name: string;
-  unit: string;
-  priceCents: number;
-  quantity: number;
-}
-
-export type CartProduct = Omit<CartLine, 'quantity'>;
-
-interface CartState {
-  lines: CartLine[];
-  add: (product: CartProduct, quantity?: number) => void;
-  setQuantity: (productId: string, quantity: number) => void;
-  remove: (productId: string) => void;
-  clear: () => void;
-}
 
 // No servidor não existe window.localStorage. Tocar no global do Node 26 só gera warning.
 const serverStorage: StateStorage = {

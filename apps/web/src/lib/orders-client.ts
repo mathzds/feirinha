@@ -1,30 +1,10 @@
 import 'server-only';
+import type { Order, PlaceOrderRequest } from '@/types/order';
 
 /**
  * Client do orders-service, só usado no servidor do Next.
  * Na fase 4 isso sai daqui: o web passa a falar só com o BFF (GraphQL).
  */
-
-export interface Order {
-  id: string;
-  status: 'pending' | 'paid' | 'cancelled';
-  customer: { name: string; email: string };
-  items: Array<{
-    productId: string;
-    productName: string;
-    unitPriceCents: number;
-    quantity: number;
-    subtotalCents: number;
-  }>;
-  totalCents: number;
-  currency: 'BRL';
-  createdAt: string;
-}
-
-export interface PlaceOrderRequest {
-  customer: { name: string; email: string };
-  items: Array<{ productId: string; quantity: number }>;
-}
 
 export class OrdersApiError extends Error {
   override name = 'OrdersApiError';

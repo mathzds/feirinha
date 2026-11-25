@@ -30,6 +30,10 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
 - **Rota dinâmica cujo item pode não existir precisa de checagem no `src/proxy.ts`**, senão o `notFound()` sai com status 200 (ADR 0004).
+- **Tipos do web ficam em `apps/web/src/types/<domínio>.ts`** (`catalog`, `cart`, `order`, `checkout`):
+  - lá ficam tipos de domínio e contratos de API; props de componente continuam no próprio componente;
+  - a pasta só aceita tipos e interfaces, e o ESLint barra código de runtime ali;
+  - import sempre com `import type` e direto do módulo (`@/types/order`), sem arquivo barril.
 
 ## Decisões
 

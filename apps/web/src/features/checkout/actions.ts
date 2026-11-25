@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { OrdersApiError, placeOrder } from '@/lib/orders-client';
-import type { CheckoutState } from './checkout-state';
+import type { CheckoutState } from '@/types/checkout';
 
 // Server Action é um endpoint público: valida tudo de novo aqui, mesmo com o form validado.
 const customerSchema = z.object({

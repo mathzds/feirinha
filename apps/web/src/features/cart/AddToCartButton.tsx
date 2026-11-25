@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { CartProduct } from '@/types/cart';
 import styles from './AddToCartButton.module.css';
-import { type CartProduct, useCartStore } from './cart-store';
+import { useCartStore } from './cart-store';
 
 export function AddToCartButton({ product }: { product: CartProduct }) {
   const add = useCartStore((s) => s.add);

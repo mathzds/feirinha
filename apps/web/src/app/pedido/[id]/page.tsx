@@ -4,15 +4,17 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { formatPrice } from '@/lib/format';
 import { getOrder } from '@/lib/orders-client';
+import type { OrderStatus } from '@/types/order';
 import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'Pedido', robots: { index: false } };
 
-const statusLabels = {
+// Record força um rótulo para cada status: um status novo no tipo quebra a compilação aqui.
+const statusLabels: Record<OrderStatus, string> = {
   pending: 'Aguardando pagamento',
   paid: 'Pago',
   cancelled: 'Cancelado',
-} as const;
+};
 
 // O id só existe em tempo de requisição. O shell da página sai do build
 // e os dados do pedido chegam por streaming dentro do Suspense.

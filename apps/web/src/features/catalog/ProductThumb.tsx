@@ -1,4 +1,4 @@
-import type { Product } from './catalog';
+import type { Product } from '@/types/catalog';
 import styles from './ProductThumb.module.css';
 
 /** Placeholder até o catálogo ter imagens de verdade (fase 2, com upload). */

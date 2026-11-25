@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
+import type { CartProduct } from '@/types/cart';
+import type { Product } from '@/types/catalog';
 import { AddToCartButton } from '../cart/AddToCartButton';
-import { type Product, getCategoryLabel } from './catalog';
+import { getCategoryLabel } from './catalog';
 import styles from './ProductCard.module.css';
 import { ProductThumb } from './ProductThumb';
 
-export function toCartProduct(product: Product) {
+export function toCartProduct(product: Product): CartProduct {
   return {
     productId: product.id,
     slug: product.slug,

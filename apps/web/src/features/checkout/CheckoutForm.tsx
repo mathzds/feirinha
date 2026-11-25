@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useActionState, useEffect } from 'react';
 import { formatPrice } from '@/lib/format';
+import type { CheckoutState } from '@/types/checkout';
 import { selectSubtotalCents, useCartHydrated, useCartStore } from '../cart/cart-store';
 import { submitCheckout } from './actions';
-import { initialCheckoutState } from './checkout-state';
 import styles from './CheckoutForm.module.css';
+
+const initialCheckoutState: CheckoutState = { status: 'idle' };
 
 export function CheckoutForm() {
   const router = useRouter();

@@ -1,11 +1,13 @@
-import { categoryLabels, products, type SeedProduct } from '@feirinha/catalog-seed';
+import { categoryLabels, products } from '@feirinha/catalog-seed';
+import type { Product } from '@/types/catalog';
 
 /**
  * Único ponto de acesso ao catálogo no web. Na fase 2 as funções viram chamadas
  * ao catalog-service (e depois ao BFF) e as páginas não mudam.
+ *
+ * É aqui que os dados da fonte encontram o tipo Product do web: se o formato
+ * da fonte divergir, o erro de compilação aparece neste arquivo.
  */
-export type Product = SeedProduct;
-
 export function listProducts(): readonly Product[] {
   return products;
 }
