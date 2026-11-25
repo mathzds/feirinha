@@ -1,0 +1,36 @@
+.thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  background: var(--thumb-bg, var(--color-border));
+  color: var(--thumb-fg, var(--color-text));
+  font-size: 2.5rem;
+  font-weight: 700;
+  user-select: none;
+}
+
+.thumb[data-size='lg'] {
+  font-size: 5rem;
+}
+
+.thumb[data-category='laticinios'] {
+  --thumb-bg: #f3e7c4;
+  --thumb-fg: #7a5a12;
+}
+.thumb[data-category='mercearia'] {
+  --thumb-bg: #f2d9c4;
+  --thumb-fg: #7a3f12;
+}
+.thumb[data-category='hortifruti'] {
+  --thumb-bg: #d6ead0;
+  --thumb-fg: #2f6b3a;
+}
+.thumb[data-category='padaria'] {
+  --thumb-bg: #eadbc8;
+  --thumb-fg: #6b4a2a;
+}
+.thumb[data-category='bebidas'] {
+  --thumb-bg: #dcd3e6;
+  --thumb-fg: #4a3a6b;
+}

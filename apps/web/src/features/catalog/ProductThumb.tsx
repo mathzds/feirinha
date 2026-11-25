@@ -1,0 +1,11 @@
+import type { Product } from './catalog';
+import styles from './ProductThumb.module.css';
+
+/** Placeholder até o catálogo ter imagens de verdade (fase 2, com upload). */
+export function ProductThumb({ product, size = 'md' }: { product: Product; size?: 'md' | 'lg' }) {
+  return (
+    <div className={styles.thumb} data-category={product.category} data-size={size} aria-hidden>
+      {product.name.charAt(0)}
+    </div>
+  );
+}
