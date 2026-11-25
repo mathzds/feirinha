@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { formatPrice } from './format';
+import { formatPrice } from '@/lib/format';
 
 // Intl usa espaço não separável entre o símbolo e o número.
 const normalize = (s: string) => s.replace(/\s/g, ' ');

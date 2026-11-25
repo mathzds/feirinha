@@ -26,12 +26,12 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
 - **Migrations em `services/<svc>/src/db/migrations/NNN_nome.sql`, só para frente.**
 - **Testes:**
   - Vitest nos serviços, com `test/unit` e `test/integration` (Postgres real, nada de mock de banco);
-  - Jest + Testing Library no web;
+  - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
 - **Rota dinâmica cujo item pode não existir precisa de checagem no `src/proxy.ts`**, senão o `notFound()` sai com status 200 (ADR 0004).
 - **No web, cada componente ou módulo é uma pasta** em `features/<domínio>/` ou `components/`:
-  - a pasta junta `.tsx`, `.module.css` e teste;
+  - a pasta junta `.tsx` e `.module.css`;
   - o `index.ts` dela é a API pública;
   - de fora, importe a pasta (`@/features/cart/store`), nunca um arquivo de dentro dela;
   - dentro, use `./`; entre pastas, use `@/` e nunca `../`. O ESLint barra os dois desvios.

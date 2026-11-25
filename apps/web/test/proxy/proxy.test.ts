@@ -8,7 +8,7 @@ import {
   isRewrite,
   unstable_doesMiddlewareMatch,
 } from 'next/experimental/testing/server';
-import { config, proxy } from './proxy';
+import { config, proxy } from '@/proxy';
 
 const ORDER_ID = '01a21477-5e9f-7a98-acdf-0c04d9e9e98b';
 const request = (path: string) => new NextRequest(`http://localhost:3000${path}`);

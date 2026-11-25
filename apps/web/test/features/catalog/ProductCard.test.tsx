@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCartStore } from '@/features/cart/store';
-import { ProductCard } from './ProductCard';
+import { ProductCard } from '@/features/catalog/ProductCard';
 
 const product = products[0]!;
 

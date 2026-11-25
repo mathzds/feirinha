@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import type { CartProduct } from '@/types/cart';
-import { MAX_QUANTITY, selectItemCount, selectSubtotalCents, useCartStore } from './cart-store';
+import {
+  MAX_QUANTITY,
+  selectItemCount,
+  selectSubtotalCents,
+  useCartStore,
+} from '@/features/cart/store';
 
 const queijo: CartProduct = {
   productId: 'p01',

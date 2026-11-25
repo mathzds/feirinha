@@ -56,5 +56,19 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // O Jest só procura testes em test/. Um teste em src/ nunca rodaria em silêncio.
+    files: ['src/**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program',
+          message:
+            'Testes ficam em test/, na pasta do módulo que testam (ex.: test/features/cart/).',
+        },
+      ],
+    },
+  },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', 'next-env.d.ts']),
 ]);
