@@ -107,6 +107,29 @@ describe('GET /orders/:id', () => {
   });
 });
 
+describe('HEAD /orders/:id', () => {
+  // O web usa no proxy para responder 404 antes de renderizar a página do pedido.
+  it('responde 200 para pedido existente e 404 para inexistente, sem corpo', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: '/orders',
+      payload: {
+        customer: { name: 'Maria', email: 'maria@example.com' },
+        items: [{ productId: mel.id, quantity: 1 }],
+      },
+    });
+    const { id } = created.json<{ id: string }>();
+
+    const found = await app.inject({ method: 'HEAD', url: `/orders/${id}` });
+    const missing = await app.inject({ method: 'HEAD', url: `/orders/${crypto.randomUUID()}` });
+
+    expect(found.statusCode).toBe(200);
+    expect(found.body).toBe('');
+    expect(missing.statusCode).toBe(404);
+    expect(missing.body).toBe('');
+  });
+});
+
 describe('infra', () => {
   it('fica ready com o Postgres de pé', async () => {
     const res = await app.inject({ method: 'GET', url: '/readyz' });
