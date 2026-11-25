@@ -9,3 +9,4 @@ Para criar uma nova, copie o [template.md](template.md) como `NNNN-titulo-curto.
 | [0001](0001-monorepo-pnpm-turborepo.md)               | Monorepo com pnpm e Turborepo                             | Aceita |
 | [0002](0002-typescript-sem-build-nos-servicos.md)     | Serviços rodam TypeScript sem build                       | Aceita |
 | [0003](0003-catalogo-estatico-e-preco-no-servidor.md) | Catálogo estático na fase 1 e preço calculado no servidor | Aceita |
+| [0004](0004-status-404-com-cache-components.md)       | Status 404 real com Cache Components                      | Aceita |

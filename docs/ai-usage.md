@@ -20,5 +20,6 @@ Este projeto é desenvolvido com Claude Code. Aqui fica o que foi delegado, o qu
 - Escreveu um type guard que estreitava o erro para `FastifyError`, onde `statusCode` é opcional. O `tsc` pegou.
 - Marcou a rota `/readyz` com `logLevel: 'silent'` para não poluir o log com probes, e isso também silenciou o aviso de dependência fora do ar. Só apareceu ao subir o serviço com o banco desligado. A falha passou a ser logada no logger da aplicação.
 - O store do carrinho acessava `localStorage` no servidor durante o build. O Node 26 tem um `localStorage` global experimental que emite warning. Foi resolvido com um storage vazio no servidor.
+- As rotas dinâmicas respondiam 200 para produto ou pedido inexistente (soft 404), porque com Cache Components o status sai junto com o shell. Apareceu no smoke test com Docker. Foi corrigido com checagem no proxy ([ADR 0004](adr/0004-status-404-com-cache-components.md)).
 
 **O que eu revisei:** _(preencher: o que foi lido com atenção, o que foi mudado e por quê)_

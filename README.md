@@ -81,6 +81,7 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0001: Monorepo com pnpm e Turborepo](docs/adr/0001-monorepo-pnpm-turborepo.md)
 - [0002: Serviços rodam TypeScript sem build](docs/adr/0002-typescript-sem-build-nos-servicos.md)
 - [0003: Catálogo estático na fase 1 e preço calculado no servidor](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)
+- [0004: Status 404 real com Cache Components](docs/adr/0004-status-404-com-cache-components.md)
 
 ## Sobre o tamanho da arquitetura
 

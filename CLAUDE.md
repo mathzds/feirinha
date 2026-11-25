@@ -29,6 +29,7 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - Jest + Testing Library no web;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
+- **Rota dinâmica cujo item pode não existir precisa de checagem no `src/proxy.ts`**, senão o `notFound()` sai com status 200 (ADR 0004).
 
 ## Decisões
 
