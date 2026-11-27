@@ -1,5 +1,5 @@
 # Desenvolvimento local.
-#   pnpm infra:up            só a infraestrutura (Postgres e MongoDB). Os apps rodam com `pnpm dev`.
+#   pnpm infra:up            só a infraestrutura (Postgres, MongoDB e OpenSearch). Os apps rodam com `pnpm dev`.
 #   docker compose --profile apps up --build
 #                            tudo em container, como em produção.
 name: feirinha
@@ -37,6 +37,25 @@ services:
       timeout: 5s
       retries: 30
 
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      # Só para desenvolvimento: sem TLS nem usuário, e sem o plugin de segurança.
+      DISABLE_SECURITY_PLUGIN: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+      # A JVM pega memória demais por padrão. 512 MB bastam para o catálogo.
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - '${OPENSEARCH_PORT:-9200}:9200'
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:9200/_cluster/health || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   orders-migrate:
     profiles: [apps]
     build:
@@ -71,12 +90,17 @@ services:
     build:
       context: .
       dockerfile: services/catalog/Dockerfile
-    # Índices e seed. O seed só insere o que falta, então pode rodar a cada subida.
-    command: ['sh', '-c', 'node src/migrate.main.ts && node src/seed.main.ts']
+    # Índices, seed e reindexação da busca. O seed só insere o que falta, então pode
+    # rodar a cada subida; a reindexação refaz a busca a partir do Mongo.
+    command:
+      ['sh', '-c', 'node src/migrate.main.ts && node src/seed.main.ts && node src/reindex.main.ts']
     environment:
       MONGODB_URL: mongodb://feirinha:feirinha@mongo:27017/?authSource=admin
+      OPENSEARCH_URL: http://opensearch:9200
     depends_on:
       mongo:
+        condition: service_healthy
+      opensearch:
         condition: service_healthy
 
   catalog:
@@ -86,6 +110,7 @@ services:
       dockerfile: services/catalog/Dockerfile
     environment:
       MONGODB_URL: mongodb://feirinha:feirinha@mongo:27017/?authSource=admin
+      OPENSEARCH_URL: http://opensearch:9200
       LOG_LEVEL: info
     ports:
       - '3002:3002'
@@ -110,3 +135,4 @@ services:
 volumes:
   postgres-data:
   mongo-data:
+  opensearch-data:

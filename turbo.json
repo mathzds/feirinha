@@ -21,7 +21,14 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "MONGODB_URL", "ORDERS_URL", "CATALOG_URL"]
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "MONGODB_URL",
+        "OPENSEARCH_URL",
+        "ORDERS_URL",
+        "CATALOG_URL",
+        "E2E_*"
+      ]
     }
   }
 }

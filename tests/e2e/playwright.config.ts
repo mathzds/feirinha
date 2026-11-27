@@ -5,11 +5,19 @@ const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgres://feirinha:feirinha@localhost:5432/orders';
 const MONGODB_URL =
   process.env.MONGODB_URL ?? 'mongodb://feirinha:feirinha@localhost:27017/?authSource=admin';
-const CATALOG_URL = 'http://localhost:3002';
+const OPENSEARCH_URL = process.env.OPENSEARCH_URL ?? 'http://localhost:9200';
+
+// Portas configuráveis para rodar o E2E com o `pnpm dev` aberto nas portas padrão.
+const port = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
+const WEB_PORT = port('E2E_WEB_PORT', 3000);
+const ORDERS_PORT = port('E2E_ORDERS_PORT', 3001);
+const CATALOG_PORT = port('E2E_CATALOG_PORT', 3002);
+const ORDERS_URL = `http://localhost:${ORDERS_PORT}`;
+const CATALOG_URL = `http://localhost:${CATALOG_PORT}`;
 
 /**
  * Sobe catalog, orders e web (build de produção) e roda o fluxo de compra no Chromium.
- * Pré-requisitos: Postgres e MongoDB de pé, migrados e com seed
+ * Pré-requisitos: Postgres, MongoDB e OpenSearch de pé, migrados e com seed
  * (`pnpm infra:up && pnpm db:migrate && pnpm db:seed`).
  * O turbo builda o web antes, porque este pacote depende dele.
  */
@@ -20,7 +28,7 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: `http://localhost:${WEB_PORT}`,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -32,19 +40,19 @@ export default defineConfig({
       command: 'pnpm --filter @feirinha/catalog start',
       url: `${CATALOG_URL}/readyz`,
       reuseExistingServer: !isCI,
-      env: { MONGODB_URL, PORT: '3002', LOG_LEVEL: 'warn' },
+      env: { MONGODB_URL, OPENSEARCH_URL, PORT: String(CATALOG_PORT), LOG_LEVEL: 'warn' },
     },
     {
       command: 'pnpm --filter @feirinha/orders start',
-      url: 'http://localhost:3001/readyz',
+      url: `${ORDERS_URL}/readyz`,
       reuseExistingServer: !isCI,
-      env: { DATABASE_URL, CATALOG_URL, PORT: '3001', LOG_LEVEL: 'warn' },
+      env: { DATABASE_URL, CATALOG_URL, PORT: String(ORDERS_PORT), LOG_LEVEL: 'warn' },
     },
     {
-      command: 'pnpm --filter @feirinha/web start',
-      url: 'http://localhost:3000',
+      command: `pnpm --filter @feirinha/web exec next start --port ${WEB_PORT}`,
+      url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !isCI,
-      env: { ORDERS_URL: 'http://localhost:3001', CATALOG_URL },
+      env: { ORDERS_URL, CATALOG_URL },
     },
   ],
 });
