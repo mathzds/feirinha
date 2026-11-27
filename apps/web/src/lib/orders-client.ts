@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Order, PlaceOrderRequest } from '@/types/order';
+import { serviceUrl } from './service-url';
 
 /**
  * Client do orders-service, só usado no servidor do Next.
@@ -20,12 +21,7 @@ export class OrdersApiError extends Error {
 
 const TIMEOUT_MS = 5_000;
 
-function baseUrl(): string {
-  const url = process.env.ORDERS_URL;
-  if (url) return url;
-  if (process.env.NODE_ENV === 'production') throw new Error('ORDERS_URL is not set');
-  return 'http://localhost:3001';
-}
+const baseUrl = () => serviceUrl('ORDERS_URL', 'http://localhost:3001');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${baseUrl()}${path}`, {

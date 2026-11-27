@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { getProductBySlug } from '@/features/catalog/data';
+import { productExists } from '@/lib/catalog-client';
 import { orderExists } from '@/lib/orders-client';
 
 /**
@@ -22,8 +22,7 @@ export async function proxy(request: NextRequest) {
   const id = safeDecode(rawId);
 
   const exists =
-    id !== null &&
-    (section === 'produto' ? getProductBySlug(id) !== undefined : await orderExists(id));
+    id !== null && (section === 'produto' ? await productExists(id) : await orderExists(id));
 
   if (!exists) {
     return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });

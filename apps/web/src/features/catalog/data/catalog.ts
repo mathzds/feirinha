@@ -1,33 +1,39 @@
-import { categoryLabels, products } from '@feirinha/catalog-seed';
-import type { CartProduct } from '@/types/cart';
+import 'server-only';
+import { cacheLife, cacheTag } from 'next/cache';
+import { connection } from 'next/server';
+import { fetchProductBySlug, fetchProducts } from '@/lib/catalog-client';
 import type { Product } from '@/types/catalog';
 
 /**
- * Único ponto de acesso ao catálogo no web. Na fase 2 as funções viram chamadas
- * ao catalog-service (e depois ao BFF) e as páginas não mudam.
+ * Único ponto de acesso ao catálogo nas páginas. Na fase 4 passa a ler do BFF.
  *
- * É aqui que os dados da fonte encontram o tipo Product do web: se o formato
- * da fonte divergir, o erro de compilação aparece neste arquivo.
+ * O catálogo é lido na hora da requisição, nunca no build (ADR 0007): connection() tira
+ * a leitura do prerender, e o 'use cache' guarda o resultado em memória por alguns minutos,
+ * para não ir ao catalog a cada página. Quem chama precisa estar dentro de um <Suspense>.
  */
-export function listProducts(): readonly Product[] {
-  return products;
+
+const HOME_PAGE_SIZE = 48;
+
+export async function listProducts(): Promise<Product[]> {
+  await connection();
+  return cachedProducts();
 }
 
-export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  await connection();
+  return cachedProduct(slug);
 }
 
-export function getCategoryLabel(product: Product): string {
-  return categoryLabels[product.category];
+async function cachedProducts(): Promise<Product[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('catalog');
+  return fetchProducts(HOME_PAGE_SIZE);
 }
 
-/** O recorte do produto que o carrinho guarda. Montado no servidor para o cliente receber só isso. */
-export function toCartProduct(product: Product): CartProduct {
-  return {
-    productId: product.id,
-    slug: product.slug,
-    name: product.name,
-    unit: product.unit,
-    priceCents: product.priceCents,
-  };
+async function cachedProduct(slug: string): Promise<Product | null> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('catalog', `product:${slug}`);
+  return fetchProductBySlug(slug);
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
-import { getCategoryLabel, toCartProduct } from '@/features/catalog/data';
+import { getCategoryLabel, toCartProduct } from '@/features/catalog/model';
 import { ProductThumb } from '@/features/catalog/ProductThumb';
 import type { Product } from '@/types/catalog';
 import styles from './ProductCard.module.css';

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // O next build recria .next/types, que o tsc lê. Em paralelo, um apaga o que o outro está lendo.
+    "typecheck": {
+      "dependsOn": ["build"]
+    }
+  }
+}

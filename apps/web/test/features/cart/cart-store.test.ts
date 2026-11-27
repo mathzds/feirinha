@@ -59,6 +59,20 @@ describe('cart store', () => {
     expect(cart().lines[0]?.quantity).toBe(MAX_QUANTITY);
   });
 
+  it('descarta carrinho salvo com os ids antigos (versão 1)', async () => {
+    localStorage.setItem(
+      'feirinha:cart',
+      JSON.stringify({
+        state: { lines: [{ ...queijo, productId: 'p01', quantity: 2 }] },
+        version: 1,
+      }),
+    );
+
+    await useCartStore.persist.rehydrate();
+
+    expect(cart().lines).toEqual([]);
+  });
+
   it('persiste no localStorage', () => {
     cart().add(mel);
 

@@ -37,24 +37,47 @@ describe('proxy: matcher', () => {
 });
 
 describe('proxy: produto', () => {
-  it('deixa passar produto do catálogo', async () => {
+  it('deixa passar produto que o catalog encontra', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+
     const res = await proxy(request('/produto/mel-silvestre'));
 
     expect(isRewrite(res)).toBe(false);
     expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/products/mel-silvestre'),
+      expect.objectContaining({ method: 'HEAD' }),
+    );
   });
 
-  it('responde 404 para produto que não existe', async () => {
+  it('responde 404 quando o catalog diz que o produto não existe', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+
     const res = await proxy(request('/produto/nao-existe'));
 
     expect(res.status).toBe(404);
     expect(getRewrittenUrl(res)).toMatch(/\/_nao-encontrado$/);
   });
 
+  it('responde 404 sem chamar o catalog quando o slug é inválido', async () => {
+    const res = await proxy(request('/produto/Slug_Invalido'));
+
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('responde 404 para slug com encoding inválido', async () => {
     const res = await proxy(request('/produto/%E0%A4%A'));
 
     expect(res.status).toBe(404);
+  });
+
+  it('deixa passar quando o catalog está fora, para a página mostrar o erro', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+
+    const res = await proxy(request('/produto/mel-silvestre'));
+
+    expect(isRewrite(res)).toBe(false);
   });
 });
 

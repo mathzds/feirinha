@@ -57,3 +57,9 @@
 .cta {
   max-width: 280px;
 }
+
+.skeleton {
+  height: 420px;
+  border-radius: var(--radius);
+  background: var(--color-border);
+}

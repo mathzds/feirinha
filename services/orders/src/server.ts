@@ -1,7 +1,6 @@
-import { products } from '@feirinha/catalog-seed';
 import { createLogger, startService } from '@feirinha/service-kit';
 import { buildApp } from './app.ts';
-import { createStaticCatalogGateway } from './catalog/catalog-gateway.ts';
+import { createHttpCatalogGateway } from './catalog/http-catalog-gateway.ts';
 import { loadOrdersConfig } from './config.ts';
 import { createDataSource } from './db/data-source.ts';
 
@@ -23,7 +22,11 @@ try {
   process.exit(1);
 }
 
-const app = buildApp({ dataSource, catalog: createStaticCatalogGateway(products), logger });
+const app = buildApp({
+  dataSource,
+  catalog: createHttpCatalogGateway({ baseUrl: config.CATALOG_URL }),
+  logger,
+});
 app.addHook('onClose', () => dataSource.destroy());
 
 await startService(app, { port: config.PORT, host: config.HOST });

@@ -44,7 +44,10 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'feirinha:cart',
-      version: 1,
+      // v2: os ids passaram a ser os do catalog-service. Um carrinho salvo com os ids
+      // antigos não teria como ser comprado, então é descartado.
+      version: 2,
+      migrate: () => ({ lines: [] }),
       storage: createJSONStorage(() =>
         typeof window === 'undefined' ? serverStorage : window.localStorage,
       ),

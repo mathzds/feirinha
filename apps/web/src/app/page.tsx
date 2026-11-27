@@ -1,10 +1,11 @@
-import { listProducts } from '@/features/catalog/data';
-import { ProductCard } from '@/features/catalog/ProductCard';
+import { Suspense } from 'react';
+import { ProductGrid, ProductGridSkeleton } from '@/features/catalog/ProductGrid';
 import styles from './page.module.css';
 
+// O título e o texto saem prontos do build. A grade de produtos chega por streaming,
+// lida do catalog na hora da requisição (ADR 0007). Na fase 4, a home inteira passa
+// a ser montada pelo BFF via Server-Driven UI.
 export default function HomePage() {
-  const products = listProducts();
-
   return (
     <main>
       <section className={styles.hero}>
@@ -16,11 +17,9 @@ export default function HomePage() {
         <h2 id="products-heading" className={styles.heading}>
           Produtos da semana
         </h2>
-        <div className={styles.grid}>
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <Suspense fallback={<ProductGridSkeleton />}>
+          <ProductGrid />
+        </Suspense>
       </section>
     </main>
   );

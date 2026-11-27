@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createStaticCatalogGateway } from '../../src/catalog/catalog-gateway.ts';
+import { createStaticCatalogGateway } from '../support/static-catalog-gateway.ts';
 import type { OrdersRepository } from '../../src/modules/orders/orders.repository.ts';
 import {
   createOrdersService,

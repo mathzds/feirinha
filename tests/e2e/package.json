@@ -2,13 +2,14 @@
   "name": "@feirinha/e2e",
   "version": "0.0.0",
   "private": true,
-  "description": "Fluxo de compra ponta a ponta. Depende do web e do orders para o turbo buildar os dois antes.",
+  "description": "Fluxo de compra ponta a ponta. Depende de web, orders e catalog para o turbo preparar os três antes.",
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
     "typecheck": "tsc"
   },
   "devDependencies": {
+    "@feirinha/catalog": "workspace:*",
     "@feirinha/orders": "workspace:*",
     "@feirinha/tsconfig": "workspace:*",
     "@feirinha/web": "workspace:*",

@@ -1,12 +1,7 @@
 /**
- * Como o web enxerga o catálogo.
- *
- * Hoje os dados vêm do @feirinha/catalog-seed, na fase 2 do catalog-service e na fase 4
- * do BFF. O tipo pertence ao web: se a fonte mudar de formato, o erro de compilação
- * aparece em features/catalog/catalog.ts, que é a fronteira, e não espalhado pelas páginas.
+ * Como o web enxerga o catálogo: espelha as respostas do catalog-service.
+ * Na fase 4 estes tipos passam a vir do schema GraphQL do BFF.
  */
-
-export type ProductCategory = 'laticinios' | 'mercearia' | 'hortifruti' | 'padaria' | 'bebidas';
 
 export interface Producer {
   name: string;
@@ -15,7 +10,36 @@ export interface Producer {
   state: string;
 }
 
-export interface Product {
+export interface DairyAttributes {
+  milk: 'vaca' | 'cabra' | 'bufala' | 'ovelha';
+  rawMilk: boolean;
+  agingDays?: number;
+}
+
+export interface PantryAttributes {
+  ingredients: string[];
+  sugarFree?: boolean;
+}
+
+export interface ProduceAttributes {
+  organic: boolean;
+  seasonal: boolean;
+}
+
+export interface BakeryAttributes {
+  naturalFermentation: boolean;
+  flour: string;
+  glutenFree: boolean;
+}
+
+export interface DrinkAttributes {
+  alcoholic: boolean;
+  roast?: 'clara' | 'media' | 'escura';
+  altitudeMeters?: number;
+}
+
+interface ProductBase {
+  /** Id do catalog (ObjectId em hexadecimal). É o que o orders recebe no pedido. */
   id: string;
   slug: string;
   name: string;
@@ -24,6 +48,15 @@ export interface Product {
   priceCents: number;
   /** Como o produto é vendido, por exemplo "pote de 500 g". */
   unit: string;
-  category: ProductCategory;
   producer: Producer;
 }
+
+/** Cada categoria traz os próprios atributos. O `category` diz qual formato `attributes` tem. */
+export type Product =
+  | (ProductBase & { category: 'laticinios'; attributes: DairyAttributes })
+  | (ProductBase & { category: 'mercearia'; attributes: PantryAttributes })
+  | (ProductBase & { category: 'hortifruti'; attributes: ProduceAttributes })
+  | (ProductBase & { category: 'padaria'; attributes: BakeryAttributes })
+  | (ProductBase & { category: 'bebidas'; attributes: DrinkAttributes });
+
+export type ProductCategory = Product['category'];

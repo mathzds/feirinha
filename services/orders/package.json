@@ -14,7 +14,6 @@
     "test:integration": "vitest run --project integration"
   },
   "dependencies": {
-    "@feirinha/catalog-seed": "workspace:*",
     "@feirinha/service-kit": "workspace:*",
     "pg": "^8.23.1",
     "typeorm": "^1.1.3",

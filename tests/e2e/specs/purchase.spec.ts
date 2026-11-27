@@ -45,6 +45,14 @@ test('checkout mostra erro de validação sem perder o carrinho', async ({ page 
   await expect(page.getByTestId('cart-count')).toHaveText('1');
 });
 
+test('página de produto mostra os atributos da categoria', async ({ page }) => {
+  await page.goto('/produto/queijo-minas-meia-cura');
+
+  const attributes = page.getByRole('list', { name: 'Características' });
+  await expect(attributes).toContainText('Leite cru');
+  await expect(attributes).toContainText('Maturado por 22 dias');
+});
+
 test.describe('páginas inexistentes respondem 404 de verdade', () => {
   test('produto', async ({ page }) => {
     const res = await page.goto('/produto/nao-existe');

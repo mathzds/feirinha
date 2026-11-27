@@ -56,12 +56,15 @@ services:
       dockerfile: services/orders/Dockerfile
     environment:
       DATABASE_URL: postgres://feirinha:feirinha@postgres:5432/orders
+      CATALOG_URL: http://catalog:3002
       LOG_LEVEL: info
     ports:
       - '3001:3001'
     depends_on:
       orders-migrate:
         condition: service_completed_successfully
+      catalog:
+        condition: service_started
 
   catalog-setup:
     profiles: [apps]
@@ -97,10 +100,12 @@ services:
       dockerfile: apps/web/Dockerfile
     environment:
       ORDERS_URL: http://orders:3001
+      CATALOG_URL: http://catalog:3002
     ports:
       - '3000:3000'
     depends_on:
       - orders
+      - catalog
 
 volumes:
   postgres-data:

@@ -215,9 +215,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@feirinha/catalog-seed':
-        specifier: workspace:*
-        version: link:../../packages/catalog-seed
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -276,18 +273,6 @@ importers:
       jest-environment-jsdom:
         specifier: ^30.5.2
         version: 30.5.2(supports-color@8.1.1)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-
-  packages/catalog-seed:
-    devDependencies:
-      '@feirinha/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.10
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -388,9 +373,6 @@ importers:
 
   services/orders:
     dependencies:
-      '@feirinha/catalog-seed':
-        specifier: workspace:*
-        version: link:../../packages/catalog-seed
       '@feirinha/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
@@ -431,6 +413,9 @@ importers:
 
   tests/e2e:
     devDependencies:
+      '@feirinha/catalog':
+        specifier: workspace:*
+        version: link:../../services/catalog
       '@feirinha/orders':
         specifier: workspace:*
         version: link:../../services/orders

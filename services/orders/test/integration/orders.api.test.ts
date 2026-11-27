@@ -1,8 +1,8 @@
-import { products } from '@feirinha/catalog-seed';
 import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../../src/app.ts';
-import { createStaticCatalogGateway } from '../../src/catalog/catalog-gateway.ts';
+import { catalogProducts, mel, queijo } from '../support/products.ts';
+import { createStaticCatalogGateway } from '../support/static-catalog-gateway.ts';
 import { createDataSource } from '../../src/db/data-source.ts';
 
 let dataSource: DataSource;
@@ -13,14 +13,11 @@ async function countOrders(): Promise<string | undefined> {
   return row?.count;
 }
 
-const [queijo, mel] = products;
-if (!queijo || !mel) throw new Error('seed must have at least two products');
-
 beforeAll(async () => {
   dataSource = await createDataSource({ url: inject('databaseUrl') }).initialize();
   app = buildApp({
     dataSource,
-    catalog: createStaticCatalogGateway(products),
+    catalog: createStaticCatalogGateway(catalogProducts),
     logLevel: 'silent',
   });
   await app.ready();
