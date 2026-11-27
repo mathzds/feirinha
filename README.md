@@ -9,7 +9,7 @@ O plano completo e o motivo de cada peça estão em [docs/purpose.md](docs/purpo
 | Fase             | Entrega                                                     | Status |
 | ---------------- | ----------------------------------------------------------- | ------ |
 | 1. Base          | Next.js, orders-service com Postgres, testes, CI            | ✅     |
-| 2. Dados e busca | catalog-service (Mongo), OpenSearch, cache Redis            | —      |
+| 2. Dados e busca | catalog-service (Mongo), OpenSearch, cache Redis            | 🚧     |
 | 3. Eventos       | fila, Outbox, workers idempotentes, DLQ                     | —      |
 | 4. BFF e SDUI    | GraphQL e home dinâmica                                     | —      |
 | 5. Produção      | Kubernetes, OpenTelemetry, Sentry, k6, incidentes simulados | —      |
@@ -33,9 +33,10 @@ Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker.
 
 ```bash
 pnpm install
-pnpm infra:up        # Postgres via docker compose
-pnpm db:migrate      # aplica as migrations do orders
-pnpm dev             # web em :3000, orders em :3001
+pnpm infra:up        # Postgres e MongoDB via docker compose
+pnpm db:migrate      # migrations do orders e índices do catalog
+pnpm db:seed         # produtos do catalog (só insere o que falta)
+pnpm dev             # web em :3000, orders em :3001, catalog em :3002
 ```
 
 Para subir tudo em container, como em produção:
@@ -87,6 +88,7 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0003: Catálogo estático na fase 1 e preço calculado no servidor](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)
 - [0004: Status 404 real com Cache Components](docs/adr/0004-status-404-com-cache-components.md)
 - [0005: TypeORM como adaptador de banco](docs/adr/0005-typeorm-como-adaptador-de-banco.md)
+- [0006: MongoDB no catálogo, com o driver nativo](docs/adr/0006-mongodb-no-catalogo.md)
 
 ## Sobre o tamanho da arquitetura
 

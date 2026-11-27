@@ -7,7 +7,7 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`: rodar antes de dar uma tarefa por concluída.
 - `pnpm test:integration`: precisa de Docker (Testcontainers).
 - `pnpm --filter <pacote> <script>`: roda num pacote só (ex.: `pnpm --filter @feirinha/orders test`).
-- Infra local: `pnpm infra:up` e depois `pnpm db:migrate`.
+- Infra local: `pnpm infra:up`, depois `pnpm db:migrate` (orders e catalog) e `pnpm db:seed` (produtos do catalog).
 
 ## Convenções
 
@@ -28,13 +28,18 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - só o repositório TypeORM e o arquivo de entidades importam `typeorm`, e o serviço depende da interface do repositório;
   - `synchronize` fica sempre desligado;
   - prefira `insert` a `save` quando o registro é novo.
+- **MongoDB no catalog via driver nativo (ADR 0006):**
+  - só o repositório Mongo importa `mongodb`, e o serviço depende da interface do repositório;
+  - atributos por categoria num `discriminatedUnion` do zod, que é a fonte dos tipos;
+  - índices em `src/db/indexes.ts`, aplicados pelo `db:migrate`;
+  - o seed só insere o que falta, nunca sobrescreve.
 - **Migrations do TypeORM em `services/<svc>/src/db/migrations/<timestamp>-<Nome>.ts`:**
   - SQL escrito à mão;
   - registradas na lista do `createDataSource`;
   - rodam pelo `migrate()` (com advisory lock);
   - só para frente: o `down` é só para desenvolvimento local.
 - **Testes:**
-  - Vitest nos serviços, com `test/unit` e `test/integration` (Postgres real, nada de mock de banco);
+  - Vitest nos serviços, com `test/unit` e `test/integration` (banco real via Testcontainers, nada de mock de banco);
   - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
