@@ -1,0 +1,22 @@
+import type { ListProductsQuery, Product, ProductInput, ProductPage } from './products.types.ts';
+
+/**
+ * Porta de persistência dos produtos. O serviço depende só desta interface;
+ * a implementação com o driver do MongoDB fica em mongo-products.repository.ts.
+ *
+ * Leituras devolvem só produtos ativos: inativo não aparece nem pode ser comprado.
+ */
+export interface ProductsRepository {
+  list(query: ListProductsQuery): Promise<ProductPage>;
+  findBySlug(slug: string): Promise<Product | null>;
+  findByIds(ids: readonly string[]): Promise<Product[]>;
+  /** Lança SlugTakenError se o slug já existe. */
+  create(input: ProductInput): Promise<Product>;
+  /** null se o id não existe. Lança SlugTakenError se o novo slug é de outro produto. */
+  replace(id: string, input: ProductInput): Promise<Product | null>;
+  /**
+   * Cria o produto só se o slug ainda não existe. Usado pelo seed, que roda a cada
+   * subida do ambiente e não pode desfazer edições feitas pela API.
+   */
+  insertIfMissing(input: ProductInput): Promise<void>;
+}
