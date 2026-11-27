@@ -1,5 +1,5 @@
 # Desenvolvimento local.
-#   pnpm infra:up            só a infraestrutura (Postgres). Os apps rodam com `pnpm dev`.
+#   pnpm infra:up            só a infraestrutura (Postgres e MongoDB). Os apps rodam com `pnpm dev`.
 #   docker compose --profile apps up --build
 #                            tudo em container, como em produção.
 name: feirinha
@@ -21,6 +21,21 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: feirinha
+      MONGO_INITDB_ROOT_PASSWORD: feirinha
+    ports:
+      - '${MONGO_PORT:-27017}:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   orders-migrate:
     profiles: [apps]
@@ -48,6 +63,33 @@ services:
       orders-migrate:
         condition: service_completed_successfully
 
+  catalog-setup:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: services/catalog/Dockerfile
+    # Índices e seed. O seed só insere o que falta, então pode rodar a cada subida.
+    command: ['sh', '-c', 'node src/migrate.main.ts && node src/seed.main.ts']
+    environment:
+      MONGODB_URL: mongodb://feirinha:feirinha@mongo:27017/?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  catalog:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: services/catalog/Dockerfile
+    environment:
+      MONGODB_URL: mongodb://feirinha:feirinha@mongo:27017/?authSource=admin
+      LOG_LEVEL: info
+    ports:
+      - '3002:3002'
+    depends_on:
+      catalog-setup:
+        condition: service_completed_successfully
+
   web:
     profiles: [apps]
     build:
@@ -62,3 +104,4 @@ services:
 
 volumes:
   postgres-data:
+  mongo-data:

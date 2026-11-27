@@ -14,12 +14,13 @@
     "test:integration": "turbo run test:integration",
     "test:e2e": "turbo run test:e2e",
     "verify": "pnpm format:check && turbo run lint typecheck test build test:integration",
-    "verify:e2e": "pnpm infra:up && pnpm db:migrate && pnpm test:e2e",
+    "verify:e2e": "pnpm infra:up && pnpm db:migrate && pnpm db:seed && pnpm test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
-    "db:migrate": "pnpm --filter @feirinha/orders db:migrate"
+    "db:migrate": "pnpm --filter @feirinha/orders --filter @feirinha/catalog db:migrate",
+    "db:seed": "pnpm --filter @feirinha/catalog db:seed"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
