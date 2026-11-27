@@ -10,6 +10,7 @@
     "db:migrate": "node --env-file-if-exists=.env src/migrate.main.ts",
     "db:seed": "node --env-file-if-exists=.env src/seed.main.ts && node --env-file-if-exists=.env src/reindex.main.ts",
     "search:reindex": "node --env-file-if-exists=.env src/reindex.main.ts",
+    "search:check": "node --env-file-if-exists=.env src/check-search.main.ts",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run --project unit",

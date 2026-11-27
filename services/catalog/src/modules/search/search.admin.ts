@@ -78,3 +78,50 @@ export async function reindexAll(
 
   return { index, count, removed: previous };
 }
+
+export interface ConsistencyReport {
+  /** Produtos ativos no Mongo conferidos contra o índice. */
+  checked: number;
+  /** Ativos no Mongo que não estão na busca. */
+  missing: string[];
+  /** Na busca com dados de antes da última alteração (updatedAt diferente). */
+  stale: string[];
+  /** Na busca, mas inativos ou removidos do Mongo: aparecem e não podem ser comprados. */
+  orphaned: string[];
+}
+
+// Para um catálogo grande, trocaria por search_after com point in time. Aqui cabe numa página.
+const MAX_INDEXED = 10_000;
+
+/**
+ * Compara o Mongo (a fonte da verdade) com o índice de busca. É a detecção do problema
+ * do dual-write (ADR 0008): roda como comando e sai com erro se houver divergência,
+ * então dá para agendar e alertar.
+ */
+export async function checkConsistency(
+  client: Client,
+  alias: string,
+  products: AsyncIterable<Product>,
+): Promise<ConsistencyReport> {
+  const res = await client.search({
+    index: alias,
+    body: { size: MAX_INDEXED, _source: ['slug', 'updatedAt'], query: { match_all: {} } },
+  });
+  const hits = (
+    res.body as {
+      hits: { hits: Array<{ _id: string; _source: { slug: string; updatedAt: string } }> };
+    }
+  ).hits.hits;
+  const indexed = new Map(hits.map((h) => [h._id, h._source]));
+
+  const report: ConsistencyReport = { checked: 0, missing: [], stale: [], orphaned: [] };
+  for await (const product of products) {
+    report.checked += 1;
+    const doc = indexed.get(product.id);
+    if (!doc) report.missing.push(product.slug);
+    else if (doc.updatedAt !== product.updatedAt.toISOString()) report.stale.push(product.slug);
+    indexed.delete(product.id);
+  }
+  report.orphaned = [...indexed.values()].map((doc) => doc.slug);
+  return report;
+}

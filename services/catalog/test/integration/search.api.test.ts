@@ -8,7 +8,7 @@ import { createOpenSearchClient } from '../../src/db/opensearch.ts';
 import { createMongoProductsRepository } from '../../src/modules/products/mongo-products.repository.ts';
 import { productInputSchema } from '../../src/modules/products/products.schemas.ts';
 import { createOpenSearchIndex } from '../../src/modules/search/opensearch-search-index.ts';
-import { reindexAll } from '../../src/modules/search/search.admin.ts';
+import { checkConsistency, reindexAll } from '../../src/modules/search/search.admin.ts';
 import { seedProducts } from '../../src/seed/products.ts';
 
 const ALIAS = 'search_test';
@@ -202,9 +202,16 @@ describe('dual-write', () => {
     );
     expect((await search('q=abobora')).total).toBe(0);
 
-    // A reindexação a partir do Mongo corrige.
-    await reindexAll(opensearch, ALIAS, createMongoProductsRepository(db).iterateActive());
+    // A checagem de consistência acusa a divergência...
+    const repository = createMongoProductsRepository(db);
+    const drift = await checkConsistency(opensearch, ALIAS, repository.iterateActive());
+    expect(drift.missing).toEqual(['doce-de-abobora']);
+
+    // ...e a reindexação a partir do Mongo corrige.
+    await reindexAll(opensearch, ALIAS, repository.iterateActive());
     expect(slugs(await search('q=abobora'))).toEqual(['doce-de-abobora']);
+    const clean = await checkConsistency(opensearch, ALIAS, repository.iterateActive());
+    expect([...clean.missing, ...clean.stale, ...clean.orphaned]).toEqual([]);
   });
 });
 

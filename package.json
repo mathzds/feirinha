@@ -21,7 +21,8 @@
     "infra:down": "docker compose down",
     "db:migrate": "pnpm --filter @feirinha/orders --filter @feirinha/catalog db:migrate",
     "db:seed": "pnpm --filter @feirinha/catalog db:seed",
-    "search:reindex": "pnpm --filter @feirinha/catalog search:reindex"
+    "search:reindex": "pnpm --filter @feirinha/catalog search:reindex",
+    "search:check": "pnpm --filter @feirinha/catalog search:check"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
