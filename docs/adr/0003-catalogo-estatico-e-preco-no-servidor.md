@@ -1,6 +1,6 @@
 # 0003: Catálogo estático na fase 1 e preço calculado no servidor
 
-- **Status:** Aceita
+- **Status:** Aceita. O item 1, catálogo estático, foi substituído pelo catalog-service ([ADR 0006](0006-mongodb-no-catalogo.md) e [ADR 0007](0007-web-le-o-catalogo-na-requisicao.md)). O item 2, preço calculado no servidor, continua valendo.
 - **Data:** 2026-11-25
 
 ## Contexto

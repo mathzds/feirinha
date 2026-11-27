@@ -19,13 +19,14 @@ O plano completo e o motivo de cada peça estão em [docs/purpose.md](docs/purpo
 ```mermaid
 flowchart LR
   browser[Navegador] --> web[web<br/>Next.js]
-  web -- "Server Action / RSC<br/>REST" --> orders[orders-service<br/>Fastify + TypeORM]
+  web -- "RSC + cache<br/>REST" --> catalog[catalog-service<br/>Fastify + MongoDB]
+  web -- "Server Action<br/>REST" --> orders[orders-service<br/>Fastify + TypeORM]
+  orders -- "preço na hora do pedido" --> catalog
   orders --> pg[(PostgreSQL)]
-  seed[[catalog-seed]] -.-> web
-  seed -.-> orders
+  catalog --> mongo[(MongoDB)]
 ```
 
-O catálogo ainda é um pacote estático ([ADR 0003](docs/adr/0003-catalogo-estatico-e-preco-no-servidor.md)). O web e o orders leem dele, e o orders recalcula o preço de tudo. Na fase 2 ele vira o catalog-service. Mais detalhes em [docs/architecture.md](docs/architecture.md).
+O web lê o catálogo na hora da requisição, com cache de alguns minutos ([ADR 0007](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)). O orders pergunta o preço ao catalog na hora do pedido e nunca confia no que vem do navegador. Mais detalhes em [docs/architecture.md](docs/architecture.md).
 
 ## Rodando local
 
@@ -89,6 +90,7 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0004: Status 404 real com Cache Components](docs/adr/0004-status-404-com-cache-components.md)
 - [0005: TypeORM como adaptador de banco](docs/adr/0005-typeorm-como-adaptador-de-banco.md)
 - [0006: MongoDB no catálogo, com o driver nativo](docs/adr/0006-mongodb-no-catalogo.md)
+- [0007: O web lê o catálogo na requisição, não no build](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)
 
 ## Sobre o tamanho da arquitetura
 

@@ -43,6 +43,11 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
+- **Dado de outro serviço no web é lido na requisição, nunca no build (ADR 0007):**
+  - `connection()` seguido de uma função com `'use cache'` e `cacheLife`;
+  - quem chama fica dentro de `<Suspense>`;
+  - HTTP puro fica em `lib/*-client.ts` (é o que o proxy usa);
+  - em `features/<domínio>/`, `data` faz I/O com cache e `model` guarda regras puras, que componentes e testes podem importar sem levar código de servidor.
 - **Rota dinâmica cujo item pode não existir precisa de checagem no `src/proxy.ts`**, senão o `notFound()` sai com status 200 (ADR 0004).
 - **No web, cada componente ou módulo é uma pasta** em `features/<domínio>/` ou `components/`:
   - a pasta junta `.tsx` e `.module.css`;
