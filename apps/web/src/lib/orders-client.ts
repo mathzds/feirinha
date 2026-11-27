@@ -37,8 +37,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function placeOrder(body: PlaceOrderRequest): Promise<Order> {
-  return request<Order>('/orders', { method: 'POST', body: JSON.stringify(body) });
+/**
+ * Cria o pedido. Com a mesma `idempotencyKey`, uma repetição (clique duplo, retry)
+ * devolve o pedido já criado em vez de criar outro (ADR 0009).
+ */
+export function placeOrder(
+  body: PlaceOrderRequest,
+  { idempotencyKey }: { idempotencyKey?: string } = {},
+): Promise<Order> {
+  return request<Order>('/orders', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: idempotencyKey ? { 'idempotency-key': idempotencyKey } : {},
+  });
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

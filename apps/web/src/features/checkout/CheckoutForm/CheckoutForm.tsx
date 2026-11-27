@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { formatPrice } from '@/lib/format';
 import type { CheckoutState } from '@/types/checkout';
 import { selectSubtotalCents, useCartHydrated, useCartStore } from '@/features/cart/store';
@@ -18,6 +18,15 @@ export function CheckoutForm() {
   const subtotal = useCartStore(selectSubtotalCents);
   const clear = useCartStore((s) => s.clear);
   const [state, formAction, pending] = useActionState(submitCheckout, initialCheckoutState);
+  // Uma chave por tentativa de compra: clique duplo ou reenvio do mesmo formulário chegam
+  // ao orders com a mesma chave e viram o mesmo pedido (ADR 0009). É gerada no primeiro
+  // envio, não no render: no render ela sairia do prerender igual para todo mundo.
+  const idempotencyKey = useRef<string | null>(null);
+  const submit = (formData: FormData) => {
+    idempotencyKey.current ??= crypto.randomUUID();
+    formData.set('idempotencyKey', idempotencyKey.current);
+    formAction(formData);
+  };
 
   useEffect(() => {
     if (state.status !== 'success') return;
@@ -43,7 +52,7 @@ export function CheckoutForm() {
 
   return (
     <div className={styles.layout}>
-      <form action={formAction} className={styles.form} noValidate>
+      <form action={submit} className={styles.form} noValidate>
         <input type="hidden" name="items" value={items} />
 
         <div className={styles.field}>

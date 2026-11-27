@@ -44,10 +44,26 @@ export async function submitCheckout(
     return { status: 'error', message: 'Seu carrinho está vazio ou inválido.' };
   }
 
+  // Gerada pelo formulário uma vez por tentativa. Inválida, o pedido segue sem ela.
+  const key = z.uuid().safeParse(formData.get('idempotencyKey'));
+  const idempotencyKey = key.success ? key.data : undefined;
+  if (!key.success) {
+    console.warn('checkout without a valid idempotency key');
+  }
+
   try {
-    const order = await placeOrder({ customer: customer.data, items: items.data });
+    const order = await placeOrder(
+      { customer: customer.data, items: items.data },
+      { idempotencyKey },
+    );
     return { status: 'success', orderId: order.id };
   } catch (err) {
+    if (err instanceof OrdersApiError && err.code === 'IDEMPOTENCY_IN_PROGRESS') {
+      return {
+        status: 'error',
+        message: 'Seu pedido já está sendo processado. Aguarde um instante e confira seus pedidos.',
+      };
+    }
     if (err instanceof OrdersApiError && err.code === 'UNKNOWN_PRODUCTS') {
       return {
         status: 'error',
