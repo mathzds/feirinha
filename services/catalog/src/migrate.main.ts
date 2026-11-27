@@ -1,18 +1,32 @@
 import { loadConfig } from '@feirinha/service-kit';
 import { z } from 'zod';
-import { mongoUrlSchema } from './config.ts';
+import { mongoUrlSchema, searchEnvShape } from './config.ts';
 import { ensureIndexes } from './db/indexes.ts';
 import { connectMongo } from './db/mongo.ts';
+import { createOpenSearchClient } from './db/opensearch.ts';
+import { ensureSearchIndex } from './modules/search/search.admin.ts';
 
-// No Mongo, "migrar" hoje é garantir os índices. Roda como Job antes do deploy, igual ao orders.
-const { MONGODB_URL, MONGODB_DATABASE } = loadConfig(
-  z.object({ MONGODB_URL: mongoUrlSchema, MONGODB_DATABASE: z.string().default('catalog') }),
+// "Migrar" o catalog é garantir os índices do Mongo e o índice de busca.
+// Roda como Job antes do deploy, igual ao orders.
+const config = loadConfig(
+  z.object({
+    MONGODB_URL: mongoUrlSchema,
+    MONGODB_DATABASE: z.string().default('catalog'),
+    ...searchEnvShape,
+  }),
 );
-const client = await connectMongo({ url: MONGODB_URL, maxPoolSize: 1 });
+const mongo = await connectMongo({ url: config.MONGODB_URL, maxPoolSize: 1 });
+const opensearch = createOpenSearchClient(config.OPENSEARCH_URL);
 
 try {
-  const indexes = await ensureIndexes(client.db(MONGODB_DATABASE));
-  console.log(`Indexes in place: ${indexes.join(', ')}`);
+  const indexes = await ensureIndexes(mongo.db(config.MONGODB_DATABASE));
+  console.log(`Mongo indexes in place: ${indexes.join(', ')}`);
+  const search = await ensureSearchIndex(opensearch, config.SEARCH_INDEX);
+  console.log(
+    search.created
+      ? `Search index created: ${search.indices.join(', ')}`
+      : `Search index in place: ${search.indices.join(', ')}`,
+  );
 } finally {
-  await client.close();
+  await Promise.all([mongo.close(), opensearch.close()]);
 }

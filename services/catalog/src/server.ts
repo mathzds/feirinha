@@ -3,20 +3,32 @@ import type { MongoClient } from 'mongodb';
 import { buildApp } from './app.ts';
 import { loadCatalogConfig } from './config.ts';
 import { connectMongo } from './db/mongo.ts';
+import { createOpenSearchClient } from './db/opensearch.ts';
+import { createOpenSearchIndex } from './modules/search/opensearch-search-index.ts';
 
 const config = loadCatalogConfig();
 const logger = createLogger({ name: 'catalog', level: config.LOG_LEVEL });
 
-let client: MongoClient;
+let mongo: MongoClient;
 try {
-  client = await connectMongo({ url: config.MONGODB_URL, maxPoolSize: config.MONGODB_POOL_MAX });
+  mongo = await connectMongo({ url: config.MONGODB_URL, maxPoolSize: config.MONGODB_POOL_MAX });
 } catch (err) {
-  // Sem banco o serviço não tem o que fazer. Sai com erro e o orquestrador reinicia.
+  // Sem Mongo o serviço não tem o que fazer. Sai com erro e o orquestrador reinicia.
   logger.fatal({ err }, 'could not connect to mongodb');
   process.exit(1);
 }
 
-const app = buildApp({ db: client.db(config.MONGODB_DATABASE), logger });
-app.addHook('onClose', () => client.close());
+// O OpenSearch não é crítico: sem ele, só a busca fica fora. O serviço sobe mesmo assim.
+const opensearch = createOpenSearchClient(config.OPENSEARCH_URL);
+opensearch.ping().catch((err: unknown) => logger.warn({ err }, 'opensearch unreachable at boot'));
+
+const app = buildApp({
+  db: mongo.db(config.MONGODB_DATABASE),
+  search: createOpenSearchIndex({ client: opensearch, alias: config.SEARCH_INDEX }),
+  logger,
+});
+app.addHook('onClose', async () => {
+  await Promise.all([mongo.close(), opensearch.close()]);
+});
 
 await startService(app, { port: config.PORT, host: config.HOST });

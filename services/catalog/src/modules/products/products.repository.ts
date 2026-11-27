@@ -19,4 +19,6 @@ export interface ProductsRepository {
    * subida do ambiente e não pode desfazer edições feitas pela API.
    */
   insertIfMissing(input: ProductInput): Promise<void>;
+  /** Todos os produtos ativos, lidos aos poucos por cursor. É a fonte da reindexação da busca. */
+  iterateActive(): AsyncIterable<Product>;
 }

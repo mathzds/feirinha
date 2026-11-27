@@ -1,16 +1,23 @@
+import type { Client } from '@opensearch-project/opensearch';
 import type { Db, MongoClient } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { buildApp } from '../../src/app.ts';
 import { ensureIndexes } from '../../src/db/indexes.ts';
 import { connectMongo } from '../../src/db/mongo.ts';
+import { createOpenSearchClient } from '../../src/db/opensearch.ts';
 import {
   createMongoProductsRepository,
   productsCollection,
 } from '../../src/modules/products/mongo-products.repository.ts';
 import { productInputSchema } from '../../src/modules/products/products.schemas.ts';
+import { createOpenSearchIndex } from '../../src/modules/search/opensearch-search-index.ts';
+import { ensureSearchIndex } from '../../src/modules/search/search.admin.ts';
 import { seedProducts } from '../../src/seed/products.ts';
 
+const SEARCH_ALIAS = 'products_api_test';
+
 let client: MongoClient;
+let opensearch: Client;
 let db: Db;
 let app: ReturnType<typeof buildApp>;
 
@@ -51,13 +58,19 @@ beforeAll(async () => {
   await db.dropDatabase();
   await ensureIndexes(db);
   await seed();
-  app = buildApp({ db, logLevel: 'silent' });
+  opensearch = createOpenSearchClient(inject('opensearchUrl'));
+  await ensureSearchIndex(opensearch, SEARCH_ALIAS);
+  app = buildApp({
+    db,
+    search: createOpenSearchIndex({ client: opensearch, alias: SEARCH_ALIAS }),
+    logLevel: 'silent',
+  });
   await app.ready();
 });
 
 afterAll(async () => {
   await app.close();
-  await client.close();
+  await Promise.all([client.close(), opensearch.close()]);
 });
 
 describe('GET /products', () => {

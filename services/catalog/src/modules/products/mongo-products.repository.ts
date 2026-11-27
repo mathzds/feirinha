@@ -84,6 +84,12 @@ export function createMongoProductsRepository(db: Db): ProductsRepository {
       }
     },
 
+    async *iterateActive() {
+      for await (const doc of products.find({ active: true }).sort({ _id: 1 })) {
+        yield toProduct(doc);
+      }
+    },
+
     async insertIfMissing(input) {
       const now = new Date();
       await products.updateOne(

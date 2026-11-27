@@ -8,7 +8,8 @@
     "dev": "node --watch --env-file-if-exists=.env src/server.ts | pino-pretty",
     "start": "node src/server.ts",
     "db:migrate": "node --env-file-if-exists=.env src/migrate.main.ts",
-    "db:seed": "node --env-file-if-exists=.env src/seed.main.ts",
+    "db:seed": "node --env-file-if-exists=.env src/seed.main.ts && node --env-file-if-exists=.env src/reindex.main.ts",
+    "search:reindex": "node --env-file-if-exists=.env src/reindex.main.ts",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run --project unit",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@feirinha/service-kit": "workspace:*",
+    "@opensearch-project/opensearch": "^3.10.0",
     "mongodb": "^7.9.1",
     "zod": "catalog:"
   },
@@ -23,6 +25,7 @@
     "@feirinha/eslint-config": "workspace:*",
     "@feirinha/tsconfig": "workspace:*",
     "@testcontainers/mongodb": "^12.2.2",
+    "@testcontainers/opensearch": "^12.2.2",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "pino-pretty": "catalog:",
