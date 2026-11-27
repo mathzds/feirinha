@@ -24,8 +24,15 @@ export class AppError extends Error {
   readonly statusCode: number;
   readonly details?: unknown;
 
-  constructor(code: string, message: string, statusCode = 400, details?: unknown) {
-    super(message);
+  /** `cause` vai para o log, nunca para a resposta. */
+  constructor(
+    code: string,
+    message: string,
+    statusCode = 400,
+    details?: unknown,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
     this.code = code;
     this.statusCode = statusCode;
     this.details = details;
@@ -58,6 +65,8 @@ export function registerErrorHandling(app: FastifyInstance): void {
     if (hasZodFastifySchemaValidationErrors(error)) {
       body = problem(400, 'VALIDATION_FAILED', 'Request validation failed', error.validation);
     } else if (error instanceof AppError) {
+      // 5xx esperado (dependência fora, por exemplo) ainda é falha do servidor: precisa aparecer no log.
+      if (error.statusCode >= 500) request.log.error({ err: error }, error.message);
       body = problem(error.statusCode, error.code, error.message, error.details);
     } else if (isFastifyError(error) && error.statusCode < 500) {
       // Erros do próprio Fastify: JSON malformado, payload grande demais, etc.

@@ -11,6 +11,11 @@ function buildTestService(healthChecks: Record<string, HealthCheck> = {}) {
   app.get('/conflict', () => {
     throw new AppError('ALREADY_EXISTS', 'Thing already exists', 409, { id: 'x' });
   });
+  app.get('/dependency-down', () => {
+    throw new AppError('UPSTREAM_DOWN', 'Upstream is unavailable', 503, undefined, {
+      cause: new Error('connect ECONNREFUSED 10.0.0.7:3002'),
+    });
+  });
   app.get('/boom', () => {
     throw new Error('database password is hunter2');
   });
@@ -65,6 +70,16 @@ describe('createService', () => {
       detail: 'Thing already exists',
       errors: { id: 'x' },
     });
+  });
+
+  it('responde 5xx esperado sem vazar a causa', async () => {
+    const app = buildTestService();
+
+    const res = await app.inject({ method: 'GET', url: '/dependency-down' });
+
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toMatchObject({ code: 'UPSTREAM_DOWN', title: 'Service Unavailable' });
+    expect(res.body).not.toContain('ECONNREFUSED');
   });
 
   it('não vaza a mensagem de erros inesperados', async () => {
