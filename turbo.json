@@ -25,6 +25,7 @@
         "DATABASE_URL",
         "MONGODB_URL",
         "OPENSEARCH_URL",
+        "REDIS_URL",
         "ORDERS_URL",
         "CATALOG_URL",
         "E2E_*"

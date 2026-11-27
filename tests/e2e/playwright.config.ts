@@ -6,6 +6,7 @@ const DATABASE_URL =
 const MONGODB_URL =
   process.env.MONGODB_URL ?? 'mongodb://feirinha:feirinha@localhost:27017/?authSource=admin';
 const OPENSEARCH_URL = process.env.OPENSEARCH_URL ?? 'http://localhost:9200';
+const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
 
 // Portas configuráveis para rodar o E2E com o `pnpm dev` aberto nas portas padrão.
 const port = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
@@ -17,7 +18,7 @@ const CATALOG_URL = `http://localhost:${CATALOG_PORT}`;
 
 /**
  * Sobe catalog, orders e web (build de produção) e roda o fluxo de compra no Chromium.
- * Pré-requisitos: Postgres, MongoDB e OpenSearch de pé, migrados e com seed
+ * Pré-requisitos: Postgres, MongoDB, OpenSearch e Redis de pé, migrados e com seed
  * (`pnpm infra:up && pnpm db:migrate && pnpm db:seed`).
  * O turbo builda o web antes, porque este pacote depende dele.
  */
@@ -40,13 +41,19 @@ export default defineConfig({
       command: 'pnpm --filter @feirinha/catalog start',
       url: `${CATALOG_URL}/readyz`,
       reuseExistingServer: !isCI,
-      env: { MONGODB_URL, OPENSEARCH_URL, PORT: String(CATALOG_PORT), LOG_LEVEL: 'warn' },
+      env: {
+        MONGODB_URL,
+        OPENSEARCH_URL,
+        REDIS_URL,
+        PORT: String(CATALOG_PORT),
+        LOG_LEVEL: 'warn',
+      },
     },
     {
       command: 'pnpm --filter @feirinha/orders start',
       url: `${ORDERS_URL}/readyz`,
       reuseExistingServer: !isCI,
-      env: { DATABASE_URL, CATALOG_URL, PORT: String(ORDERS_PORT), LOG_LEVEL: 'warn' },
+      env: { DATABASE_URL, CATALOG_URL, REDIS_URL, PORT: String(ORDERS_PORT), LOG_LEVEL: 'warn' },
     },
     {
       command: `pnpm --filter @feirinha/web exec next start --port ${WEB_PORT}`,
