@@ -56,12 +56,25 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 15
+      mongo:
+        image: mongo:8.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: feirinha
+          MONGO_INITDB_ROOT_PASSWORD: feirinha
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     env:
       DATABASE_URL: postgres://feirinha:feirinha@localhost:5432/orders
+      MONGODB_URL: mongodb://feirinha:feirinha@localhost:27017/?authSource=admin
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm db:migrate
+      - run: pnpm db:seed
       - run: pnpm --filter @feirinha/e2e exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - if: failure()
@@ -84,6 +97,8 @@ jobs:
         include:
           - app: orders
             dockerfile: services/orders/Dockerfile
+          - app: catalog
+            dockerfile: services/catalog/Dockerfile
           - app: web
             dockerfile: apps/web/Dockerfile
     steps:
