@@ -46,15 +46,19 @@ docker compose --profile apps up --build
 
 ## Comandos
 
-| Comando                        | O que faz                                                           |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `pnpm dev`                     | Sobe todos os apps em modo watch                                    |
-| `pnpm lint` / `pnpm typecheck` | ESLint e TypeScript em todos os pacotes                             |
-| `pnpm test`                    | Testes unitários (Vitest nos serviços, Jest + RTL no web)           |
-| `pnpm test:integration`        | Integração com Postgres real via Testcontainers (precisa de Docker) |
-| `pnpm test:e2e`                | Fluxo de compra no Playwright (precisa de Postgres migrado)         |
-| `pnpm build`                   | Build de produção                                                   |
-| `pnpm format`                  | Prettier                                                            |
+| Comando                        | O que faz                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`                     | Sobe todos os apps em modo watch                                                         |
+| `pnpm lint` / `pnpm typecheck` | ESLint e TypeScript em todos os pacotes                                                  |
+| `pnpm test`                    | Testes unitários (Vitest nos serviços, Jest + RTL no web)                                |
+| `pnpm test:integration`        | Integração com Postgres real via Testcontainers (precisa de Docker)                      |
+| `pnpm test:e2e`                | Fluxo de compra no Playwright (precisa de Postgres migrado)                              |
+| `pnpm build`                   | Build de produção                                                                        |
+| `pnpm format`                  | Prettier                                                                                 |
+| `pnpm verify`                  | O que o CI roda: formatação, lint, tipos, testes, build e integração (precisa de Docker) |
+| `pnpm verify:e2e`              | Sobe o Postgres, migra e roda o E2E                                                      |
+
+O pipeline do GitHub Actions ([ci.yml](.github/workflows/ci.yml)) só roda quando disparado à mão, na aba Actions, para não gastar minutos a cada push. No dia a dia, `pnpm verify` e `pnpm verify:e2e` rodam as mesmas checagens localmente.
 
 ## Estrutura
 

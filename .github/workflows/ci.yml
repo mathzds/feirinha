@@ -1,9 +1,15 @@
 name: CI
 
+# Só roda quando disparado à mão (aba Actions → CI → Run workflow), para não gastar
+# minutos do GitHub a cada push. As mesmas checagens rodam na máquina com
+# `pnpm verify` e `pnpm verify:e2e`.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_images:
+        description: Publicar as imagens no GHCR depois das checagens (só na main)
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -67,7 +73,7 @@ jobs:
 
   images:
     name: Imagem ${{ matrix.app }}
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: inputs.publish_images && github.ref == 'refs/heads/main'
     needs: [checks, integration, e2e]
     runs-on: ubuntu-latest
     permissions:
