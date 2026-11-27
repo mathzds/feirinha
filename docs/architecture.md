@@ -1,6 +1,6 @@
 # Arquitetura
 
-## Hoje (fase 2, em andamento)
+## Hoje (fase 2)
 
 ```mermaid
 flowchart LR
@@ -11,11 +11,13 @@ flowchart LR
   orders --> pg[(PostgreSQL)]
   catalog --> mongo[(MongoDB)]
   catalog -- "dual-write" --> os[(OpenSearch)]
+  catalog -- "cache-aside" --> redis[(Redis)]
+  orders -- "Idempotency-Key" --> redis
 ```
 
 - **web**: o shell das páginas sai pronto do build, e os produtos são lidos do catalog na hora da requisição, com cache de alguns minutos no servidor do Next ([ADR 0007](adr/0007-web-le-o-catalogo-na-requisicao.md)). O carrinho fica no navegador (Zustand + localStorage). O checkout é uma Server Action que chama o orders do lado do servidor, então nenhum serviço fica exposto ao navegador.
-- **catalog-service**: produtos no MongoDB, cada categoria com seus próprios atributos ([ADR 0006](adr/0006-mongodb-no-catalogo.md)). Também é dono da busca. Ele expõe `/search` e `/search/suggest` sobre o OpenSearch e grava nos dois bancos a cada escrita. Esse dual-write é proposital e sai na fase 3 ([ADR 0008](adr/0008-busca-no-opensearch-com-dual-write.md)). O autocomplete do web passa por um Route Handler do Next, para o navegador nunca falar direto com o catalog.
-- **orders-service**: recebe `productId` e `quantity`, busca nome e preço no catalog e grava pedido e itens numa transação. O acesso ao banco é feito com TypeORM, por trás da interface `OrdersRepository` ([ADR 0005](adr/0005-typeorm-como-adaptador-de-banco.md)).
+- **catalog-service**: produtos no MongoDB, cada categoria com seus próprios atributos ([ADR 0006](adr/0006-mongodb-no-catalogo.md)). Também é dono da busca. Ele expõe `/search` e `/search/suggest` sobre o OpenSearch e grava nos dois bancos a cada escrita. Esse dual-write é proposital e sai na fase 3 ([ADR 0008](adr/0008-busca-no-opensearch-com-dual-write.md)). O autocomplete do web passa por um Route Handler do Next, para o navegador nunca falar direto com o catalog. As leituras por slug e por id passam por um cache no Redis, que é um decorador do repositório ([ADR 0009](adr/0009-redis-para-cache-e-idempotencia.md)).
+- **orders-service**: recebe `productId` e `quantity`, busca nome e preço no catalog e grava pedido e itens numa transação. O acesso ao banco é feito com TypeORM, por trás da interface `OrdersRepository` ([ADR 0005](adr/0005-typeorm-como-adaptador-de-banco.md)). O `POST /orders` aceita `Idempotency-Key`: a mesma chave devolve o mesmo pedido, e o web manda uma chave por tentativa de compra ([ADR 0009](adr/0009-redis-para-cache-e-idempotencia.md)).
 
 ### Fluxo de compra
 
@@ -43,8 +45,10 @@ sequenceDiagram
 flowchart LR
   browser[Navegador] --> web[web · Next.js]
   web -- GraphQL --> bff[bff · Fastify + Mercurius]
-  bff --> redis[(Redis)]
+  bff -- "cache, rate limiting" --> redis[(Redis)]
   bff -- "REST (produtos e busca)" --> catalog[catalog-service]
+  catalog -- cache --> redis
+  orders -- idempotência --> redis
   bff -- REST --> orders[orders-service]
   catalog --> mongo[(MongoDB)]
   catalog -- consulta --> os[(OpenSearch)]

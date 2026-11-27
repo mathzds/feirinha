@@ -43,6 +43,12 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
+- **Redis é otimização, nunca dependência (ADR 0009):**
+  - use o `createRedis` do service-kit (sem fila offline, timeout curto, queda logada uma vez);
+  - todo uso precisa ter caminho sem Redis: cache cai no banco, idempotência segue sem garantia;
+  - não entra no `/readyz`;
+  - cache de produto é decorador do repositório (`cached-products.repository.ts`): escrita nova precisa invalidar as chaves que afeta.
+- **`POST /orders` aceita `Idempotency-Key`.** Novo endpoint que cria algo e pode ser repetido pelo cliente deve seguir o mesmo padrão.
 - **Busca no OpenSearch, só pelo catalog (ADR 0008):**
   - o dual-write em `products.service.ts` é proposital; não "corrija" sem o Outbox da fase 3;
   - mudou o mapeamento em `search.index.ts`? Rode `pnpm search:reindex`, que troca o alias sem derrubar a busca;

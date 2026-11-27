@@ -9,7 +9,7 @@ O plano completo e o motivo de cada peça estão em [docs/purpose.md](docs/purpo
 | Fase             | Entrega                                                     | Status |
 | ---------------- | ----------------------------------------------------------- | ------ |
 | 1. Base          | Next.js, orders-service com Postgres, testes, CI            | ✅     |
-| 2. Dados e busca | catalog-service (Mongo), OpenSearch, cache Redis            | 🚧     |
+| 2. Dados e busca | catalog-service (Mongo), OpenSearch, cache Redis            | ✅     |
 | 3. Eventos       | fila, Outbox, workers idempotentes, DLQ                     | —      |
 | 4. BFF e SDUI    | GraphQL e home dinâmica                                     | —      |
 | 5. Produção      | Kubernetes, OpenTelemetry, Sentry, k6, incidentes simulados | —      |
@@ -25,9 +25,11 @@ flowchart LR
   orders --> pg[(PostgreSQL)]
   catalog --> mongo[(MongoDB)]
   catalog -- "busca e autocomplete<br/>(dual-write)" --> os[(OpenSearch)]
+  catalog -- cache --> redis[(Redis)]
+  orders -- "Idempotency-Key" --> redis
 ```
 
-O web lê o catálogo na hora da requisição, com cache de alguns minutos ([ADR 0007](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)). O orders pergunta o preço ao catalog na hora do pedido e nunca confia no que vem do navegador. A busca fica no OpenSearch, alimentada por um dual-write proposital que sai na fase 3 ([ADR 0008](docs/adr/0008-busca-no-opensearch-com-dual-write.md)). Mais detalhes em [docs/architecture.md](docs/architecture.md).
+O web lê o catálogo na hora da requisição, com cache de alguns minutos ([ADR 0007](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)). O orders pergunta o preço ao catalog na hora do pedido e nunca confia no que vem do navegador. A busca fica no OpenSearch, alimentada por um dual-write proposital que sai na fase 3 ([ADR 0008](docs/adr/0008-busca-no-opensearch-com-dual-write.md)). O Redis guarda o cache do catálogo e as chaves de idempotência do checkout; se ele cair, tudo segue funcionando sem ele ([ADR 0009](docs/adr/0009-redis-para-cache-e-idempotencia.md)). Mais detalhes em [docs/architecture.md](docs/architecture.md).
 
 ## Rodando local
 
@@ -35,7 +37,7 @@ Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker.
 
 ```bash
 pnpm install
-pnpm infra:up        # Postgres, MongoDB e OpenSearch via docker compose
+pnpm infra:up        # Postgres, MongoDB, OpenSearch e Redis via docker compose
 pnpm db:migrate      # migrations do orders e índices do catalog
 pnpm db:seed         # produtos do catalog (só insere o que falta) e reindexa a busca
 pnpm dev             # web em :3000, orders em :3001, catalog em :3002
@@ -95,6 +97,7 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0006: MongoDB no catálogo, com o driver nativo](docs/adr/0006-mongodb-no-catalogo.md)
 - [0007: O web lê o catálogo na requisição, não no build](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)
 - [0008: Busca no OpenSearch, alimentada por dual-write proposital](docs/adr/0008-busca-no-opensearch-com-dual-write.md)
+- [0009: Redis para cache do catálogo e idempotência do checkout](docs/adr/0009-redis-para-cache-e-idempotencia.md)
 
 ## Incidentes
 
