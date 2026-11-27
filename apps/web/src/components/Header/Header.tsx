@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CartLink } from '@/features/cart/CartLink';
+import { SearchBox } from '@/features/search/SearchBox';
 import styles from './Header.module.css';
 
 export function Header() {
@@ -9,6 +10,7 @@ export function Header() {
         <Link href="/" className={styles.logo}>
           feirinha
         </Link>
+        <SearchBox />
         <nav aria-label="Principal">
           <CartLink />
         </nav>

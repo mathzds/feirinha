@@ -9,8 +9,10 @@
 
 .inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--space-3) var(--space-4);
@@ -22,4 +24,13 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   text-decoration: none;
+}
+
+/* No celular, a busca desce para uma linha própria, abaixo do logo e do carrinho. */
+@media (max-width: 640px) {
+  .inner > form {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
 }

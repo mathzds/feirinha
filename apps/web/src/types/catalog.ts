@@ -60,3 +60,9 @@ export type Product =
   | (ProductBase & { category: 'bebidas'; attributes: DrinkAttributes });
 
 export type ProductCategory = Product['category'];
+
+/** O suficiente para um card: é o que a busca devolve, e um Product completo também serve. */
+export type ProductSummary = Pick<
+  Product,
+  'id' | 'slug' | 'name' | 'priceCents' | 'unit' | 'category' | 'producer'
+>;

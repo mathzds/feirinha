@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Product } from '@/types/catalog';
+import type { SearchResult, Suggestion } from '@/types/search';
 import { serviceUrl } from './service-url';
 
 /**
@@ -59,4 +60,15 @@ export async function productExists(slug: string): Promise<boolean> {
   } catch {
     return true;
   }
+}
+
+/** Repassa a busca para o catalog. A querystring já foi validada por quem chama. */
+export async function searchProducts(query: URLSearchParams): Promise<SearchResult> {
+  const res = await get(`/search?${query.toString()}`);
+  return (await res.json()) as SearchResult;
+}
+
+export async function suggestProducts(prefix: string): Promise<Suggestion[]> {
+  const res = await get(`/search/suggest?${new URLSearchParams({ q: prefix, limit: '6' })}`);
+  return ((await res.json()) as { items: Suggestion[] }).items;
 }

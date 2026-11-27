@@ -3,10 +3,10 @@ import { formatPrice } from '@/lib/format';
 import { AddToCartButton } from '@/features/cart/AddToCartButton';
 import { getCategoryLabel, toCartProduct } from '@/features/catalog/model';
 import { ProductThumb } from '@/features/catalog/ProductThumb';
-import type { Product } from '@/types/catalog';
+import type { ProductSummary } from '@/types/catalog';
 import styles from './ProductCard.module.css';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <article className={styles.card} aria-labelledby={`product-${product.id}`}>
       <Link href={`/produto/${product.slug}`} className={styles.link}>

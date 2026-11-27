@@ -1,1 +1,1 @@
-export { getCategoryLabel, toCartProduct } from './product';
+export { categoryLabel, getCategoryLabel, isCategory, toCartProduct } from './product';
