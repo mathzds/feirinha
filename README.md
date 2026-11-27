@@ -61,6 +61,7 @@ docker compose --profile apps up --build
 | `pnpm verify`                  | O que o CI roda: formatação, lint, tipos, testes, build e integração (precisa de Docker) |
 | `pnpm verify:e2e`              | Sobe a infraestrutura, migra, faz o seed e roda o E2E                                    |
 | `pnpm search:reindex`          | Refaz o índice de busca a partir do Mongo, sem derrubar a busca                          |
+| `pnpm search:check`            | Compara a busca com o Mongo e sai com erro se houver divergência                         |
 
 O pipeline do GitHub Actions ([ci.yml](.github/workflows/ci.yml)) só roda quando disparado à mão, na aba Actions, para não gastar minutos a cada push. No dia a dia, `pnpm verify` e `pnpm verify:e2e` rodam as mesmas checagens localmente.
 
@@ -94,6 +95,12 @@ As decisões de arquitetura ficam em [docs/adr/](docs/adr/):
 - [0006: MongoDB no catálogo, com o driver nativo](docs/adr/0006-mongodb-no-catalogo.md)
 - [0007: O web lê o catálogo na requisição, não no build](docs/adr/0007-web-le-o-catalogo-na-requisicao.md)
 - [0008: Busca no OpenSearch, alimentada por dual-write proposital](docs/adr/0008-busca-no-opensearch-com-dual-write.md)
+
+## Incidentes
+
+Incidentes reais ou simulados de propósito ficam em [docs/incidents/](docs/incidents/), com linha do tempo, causa raiz e ações:
+
+- [0001: Busca desatualizada depois de uma queda do OpenSearch](docs/incidents/0001-busca-desatualizada-apos-queda-do-opensearch.md), sobre o dual-write da ADR 0008
 
 ## Sobre o tamanho da arquitetura
 

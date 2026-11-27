@@ -36,7 +36,7 @@ Não existe transação entre o Mongo e o OpenSearch. Qualquer ordem de escrita 
 A correção é o Outbox na fase 3: o evento é gravado na mesma transação do produto e um worker indexa a partir dele, com retry. O dual-write ficou aqui de propósito, para medir o problema antes de resolver:
 
 - **Um teste de integração reproduz a inconsistência.** Com o OpenSearch fora, o produto é criado no Mongo e a API responde 201. Quando a busca volta, o produto não aparece nela, e a reindexação corrige.
-- **O incidente simulado vai virar um postmortem em `docs/incidents/`.**
+- **O incidente simulado virou o postmortem [0001](../incidents/0001-busca-desatualizada-apos-queda-do-opensearch.md),** que criou o `pnpm search:check` para detectar a divergência.
 
 ## Alternativas consideradas
 

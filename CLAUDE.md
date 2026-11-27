@@ -46,6 +46,7 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
 - **Busca no OpenSearch, só pelo catalog (ADR 0008):**
   - o dual-write em `products.service.ts` é proposital; não "corrija" sem o Outbox da fase 3;
   - mudou o mapeamento em `search.index.ts`? Rode `pnpm search:reindex`, que troca o alias sem derrubar a busca;
+  - `pnpm search:check` diz se a busca diverge do Mongo (ver `docs/incidents/0001`);
   - a busca não entra no `/readyz`: fora do ar, ela responde 503 e o resto do catalog segue.
 - **Dado de outro serviço no web é lido na requisição, nunca no build (ADR 0007):**
   - `connection()` seguido de uma função com `'use cache'` e `cacheLife`;
