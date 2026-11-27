@@ -13,3 +13,4 @@ Para criar uma nova, copie o [template.md](template.md) como `NNNN-titulo-curto.
 | [0005](0005-typeorm-como-adaptador-de-banco.md)       | TypeORM como adaptador de banco                           | Aceita |
 | [0006](0006-mongodb-no-catalogo.md)                   | MongoDB no catálogo, com o driver nativo                  | Aceita |
 | [0007](0007-web-le-o-catalogo-na-requisicao.md)       | O web lê o catálogo na requisição, não no build           | Aceita |
+| [0008](0008-busca-no-opensearch-com-dual-write.md)    | Busca no OpenSearch, alimentada por dual-write proposital | Aceita |

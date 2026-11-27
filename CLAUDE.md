@@ -43,6 +43,10 @@ Contexto para agentes de IA trabalhando neste repositório. O propósito do proj
   - Jest + Testing Library no web, em `apps/web/test/`, numa pasta que espelha o módulo de `src/` (ex.: `test/features/cart/CartView.test.tsx`). Testes importam pelo módulo público (`@/features/cart/CartView`), e o ESLint barra teste dentro de `src/`;
   - Playwright em `tests/e2e`.
 - **Next.js 16 com Cache Components.** Leia `apps/web/node_modules/next/dist/docs/` antes de mexer em rotas. Rota dinâmica sem `generateStaticParams` lê `params` dentro de `<Suspense>`.
+- **Busca no OpenSearch, só pelo catalog (ADR 0008):**
+  - o dual-write em `products.service.ts` é proposital; não "corrija" sem o Outbox da fase 3;
+  - mudou o mapeamento em `search.index.ts`? Rode `pnpm search:reindex`, que troca o alias sem derrubar a busca;
+  - a busca não entra no `/readyz`: fora do ar, ela responde 503 e o resto do catalog segue.
 - **Dado de outro serviço no web é lido na requisição, nunca no build (ADR 0007):**
   - `connection()` seguido de uma função com `'use cache'` e `cacheLife`;
   - quem chama fica dentro de `<Suspense>`;
