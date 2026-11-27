@@ -1,4 +1,4 @@
-import { createLogger, startService } from '@feirinha/service-kit';
+import { createLogger, createRedis, startService } from '@feirinha/service-kit';
 import type { MongoClient } from 'mongodb';
 import { buildApp } from './app.ts';
 import { loadCatalogConfig } from './config.ts';
@@ -22,13 +22,17 @@ try {
 const opensearch = createOpenSearchClient(config.OPENSEARCH_URL);
 opensearch.ping().catch((err: unknown) => logger.warn({ err }, 'opensearch unreachable at boot'));
 
+// O Redis também não é crítico: sem ele, as leituras vão direto ao Mongo.
+const redis = createRedis({ url: config.REDIS_URL, logger });
+
 const app = buildApp({
   db: mongo.db(config.MONGODB_DATABASE),
   search: createOpenSearchIndex({ client: opensearch, alias: config.SEARCH_INDEX }),
+  redis,
   logger,
 });
 app.addHook('onClose', async () => {
-  await Promise.all([mongo.close(), opensearch.close()]);
+  await Promise.all([mongo.close(), opensearch.close(), redis.close()]);
 });
 
 await startService(app, { port: config.PORT, host: config.HOST });

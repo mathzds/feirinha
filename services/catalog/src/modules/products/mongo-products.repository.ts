@@ -72,13 +72,18 @@ export function createMongoProductsRepository(db: Db): ProductsRepository {
     },
 
     async replace(id, input) {
+      const updatedAt = new Date();
       try {
-        const doc = await products.findOneAndUpdate(
+        const before = await products.findOneAndUpdate(
           { _id: new ObjectId(id) },
-          { $set: { ...input, updatedAt: new Date() } },
-          { returnDocument: 'after' },
+          { $set: { ...input, updatedAt } },
+          { returnDocument: 'before' },
         );
-        return doc ? toProduct(doc) : null;
+        if (!before) return null;
+        return {
+          previous: toProduct(before),
+          current: toProduct({ ...before, ...input, updatedAt }),
+        };
       } catch (err) {
         throw mapDuplicateSlug(err, input.slug);
       }

@@ -51,10 +51,10 @@ export function createProductsService({ repository, search, logger }: ProductsSe
     },
 
     async replace(id: string, input: ProductInput): Promise<Product> {
-      const product = await repository.replace(id, input);
-      if (!product) throw new ProductNotFoundError(id);
-      await syncSearch(product);
-      return product;
+      const result = await repository.replace(id, input);
+      if (!result) throw new ProductNotFoundError(id);
+      await syncSearch(result.current);
+      return result.current;
     },
   };
 }

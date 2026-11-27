@@ -21,7 +21,7 @@ function setup(syncImpl: SearchIndex['sync']) {
   const saved: Product = { ...input, id: 'a1', createdAt: new Date(), updatedAt: new Date() };
   const repository = {
     create: vi.fn(() => Promise.resolve(saved)),
-    replace: vi.fn(() => Promise.resolve(saved)),
+    replace: vi.fn(() => Promise.resolve({ previous: saved, current: saved })),
   } as unknown as ProductsRepository;
   const sync = vi.fn(syncImpl);
   const logError = vi.fn();

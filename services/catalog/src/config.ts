@@ -18,6 +18,7 @@ export const configSchema = baseEnvSchema.extend({
   MONGODB_URL: mongoUrlSchema,
   MONGODB_DATABASE: z.string().min(1).default('catalog'),
   MONGODB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  REDIS_URL: z.url(),
   ...searchEnvShape,
 });
 

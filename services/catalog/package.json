@@ -20,6 +20,7 @@
     "@feirinha/service-kit": "workspace:*",
     "@opensearch-project/opensearch": "^3.10.0",
     "mongodb": "^7.9.1",
+    "redis": "^6.4.0",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -27,6 +28,7 @@
     "@feirinha/tsconfig": "workspace:*",
     "@testcontainers/mongodb": "^12.2.2",
     "@testcontainers/opensearch": "^12.2.2",
+    "@testcontainers/redis": "^12.2.2",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "pino-pretty": "catalog:",
