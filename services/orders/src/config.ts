@@ -5,6 +5,7 @@ export const configSchema = baseEnvSchema.extend({
   PORT: z.coerce.number().int().positive().default(3001),
   DATABASE_URL: z.url(),
   CATALOG_URL: z.url(),
+  REDIS_URL: z.url(),
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
 });
 

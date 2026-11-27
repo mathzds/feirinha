@@ -16,6 +16,7 @@
   "dependencies": {
     "@feirinha/service-kit": "workspace:*",
     "pg": "^8.23.1",
+    "redis": "^6.4.0",
     "typeorm": "^1.1.3",
     "zod": "catalog:"
   },
@@ -23,6 +24,7 @@
     "@feirinha/eslint-config": "workspace:*",
     "@feirinha/tsconfig": "workspace:*",
     "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/redis": "^12.2.2",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "pino-pretty": "catalog:",
